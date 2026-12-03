@@ -1,3 +1,4 @@
+mod fanout;
 mod terrain;
 
 use std::fs;

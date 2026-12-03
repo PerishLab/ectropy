@@ -2,6 +2,7 @@ use crate::Finding;
 use crate::config::Config;
 use crate::recovery::{FANOUT, code};
 use crate::scan::compound;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub fn depth(path: &str, config: &Config) -> Option<Finding> {
     if config.exempt(path, "path") {
@@ -62,36 +63,76 @@ pub fn length(path: &str, lines: usize, config: &Config) -> Option<Finding> {
 }
 
 pub fn fanout(paths: &[String], config: &Config) -> Vec<Finding> {
-    let mut kids: std::collections::BTreeMap<String, std::collections::BTreeSet<String>> =
-        std::collections::BTreeMap::new();
+    let mut seats: BTreeMap<String, Children<'_>> = BTreeMap::new();
     for path in paths {
         let parts: Vec<&str> = path.split('/').filter(|part| !part.is_empty()).collect();
         for end in 1..parts.len() {
             let seat = parts[..end].join("/");
-            kids.entry(seat).or_default().insert(parts[end].to_string());
-        }
-        if parts.len() > 1 {
-            kids.entry(String::new())
-                .or_default()
-                .insert(parts[0].to_string());
+            let child = parts[end];
+            let kids = seats.entry(seat).or_default();
+            if end + 1 < parts.len() {
+                kids.dirs.insert(child);
+            } else if !entry(child) {
+                kids.files.insert(child);
+            }
         }
     }
+    let limit = config.file.limit.fanout;
     let mut findings = Vec::new();
-    for (seat, names) in kids {
-        if seat.is_empty() || config.exempt(&seat, "fanout") {
+    for (seat, kids) in seats {
+        if config.exempt(&seat, "fanout") {
             continue;
         }
-        if names.len() > config.file.limit.fanout {
+        let count = kids.slots(&seat);
+        if count > limit {
             findings.push(Finding::fanout(
                 &seat,
                 &format!(
-                    "fanout {} over limit {}; see: ectropy cookbook {}",
-                    names.len(),
-                    config.file.limit.fanout,
+                    "fanout {count} over limit {limit}; see: ectropy cookbook {}",
                     code(FANOUT)
                 ),
             ));
         }
     }
     findings
+}
+
+#[derive(Default)]
+struct Children<'a> {
+    dirs: BTreeSet<&'a str>,
+    files: BTreeSet<&'a str>,
+}
+
+impl Children<'_> {
+    fn slots(&self, seat: &str) -> usize {
+        let count = self.dirs.len() + self.files.len();
+        if seat == "tests" || seat.ends_with("/tests") {
+            return count;
+        }
+        let facades = self
+            .files
+            .iter()
+            .filter_map(|name| name.strip_suffix(".rs"))
+            .filter(|stem| self.dirs.contains(stem))
+            .count();
+        count - facades
+    }
+}
+
+fn entry(name: &str) -> bool {
+    matches!(
+        name,
+        "mod.rs"
+            | "lib.rs"
+            | "main.rs"
+            | "index.ts"
+            | "index.mts"
+            | "index.cts"
+            | "index.tsx"
+            | "index.js"
+            | "index.mjs"
+            | "index.cjs"
+            | "index.jsx"
+            | "__init__.py"
+    )
 }
