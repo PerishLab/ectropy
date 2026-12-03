@@ -6,11 +6,11 @@ The `receiver` error reports four or more functions in one root taking the same 
 
 ## Solution
 
-The shared seat is a receiver nobody declared. Read whether the functions need the value's state or only its identity. State-holding groups become a type constructed from the binding, with the functions as its methods; identity-only groups become one namespace, the functions as statics, so callers keep the names they already import. The fix removes the parameter — never rename it, and never thread it one level deeper. Prefer the namespace shape the codebase already uses over a new one.
+The shared seat is a receiver nobody declared. Read whether the functions need the value's state or only its identity. State-holding groups become a type constructed from the binding, with the functions as its methods; identity-only groups become one namespace, the functions as statics, so callers keep the names they already import. `impl` (Rust) and `class` (TypeScript and Python) declarations are items (`Kind::Item`) and add zero `block` depth, so moving functions onto a receiver never inflates method nesting. In Rust, large types split cleanly into cohesive `impl T` blocks across submodule files without inflating method nesting or inventing `Carry` structs. The fix removes the parameter — never rename it, and never thread it one level deeper. Prefer the namespace shape the codebase already uses over a new one.
 
 ## Evidence
 
-One operations plane carried fifteen such groups: `Bucket` and `Project` took constructor state, while the command, address and both filesystem seats became static namespaces matching the shape `lib/std/fs.ts` already held. Folding a crowded file into a type costs one level of depth and a few lines — `publish.ts` crossed the file and block limits on the way and had to split into a directory before the fold would hold.
+One operations plane carried fifteen such groups: `Bucket` and `Project` took constructor state, while the command, address and both filesystem seats became static namespaces matching the shape `lib/std/fs.ts` already held. Folding a crowded file like `publish.ts` into a type or splitting a Rust type's `impl T` blocks across submodule files kept method block depth unchanged while respecting the file limit.
 
 ## EXIT
 

@@ -90,6 +90,25 @@ fn simple() {
     assert!(!stderr.contains("cookbook"));
 }
 
+fn verify(code: &str, phrases: &[&str]) {
+    let output = run(&["cookbook", code]);
+    assert!(output.status.success(), "{}", text(output.stderr));
+    let human = text(output.stdout);
+    let value = json(&["cookbook", code, "--json"]);
+    assert_eq!(value["code"], code);
+    let solution = value["solution"].as_str().expect("solution");
+    for phrase in phrases {
+        assert!(
+            human.contains(phrase),
+            "{code} human missing {phrase}: {human}"
+        );
+        assert!(
+            solution.contains(phrase),
+            "{code} json solution missing {phrase}: {solution}"
+        );
+    }
+}
+
 #[test]
 fn guidance() {
     let word = json(&["cookbook", "structure.word", "--json"]);
@@ -107,4 +126,87 @@ fn guidance() {
     assert!(solution.contains("tests/<group>/main.rs"), "{solution}");
     assert!(solution.contains("tests/support/mod.rs"), "{solution}");
     assert!(solution.contains("apps/web/src/"), "{solution}");
+}
+
+#[test]
+fn block() {
+    let value = json(&["cookbook", "structure.block", "--json"]);
+    assert_eq!(
+        value["trigger"],
+        "The `block` error reports scope nesting past the configured block limit."
+    );
+    verify(
+        "structure.block",
+        &[
+            "return", "continue", "match", "switch", "*step", "Carry", "Progress", "Input",
+            "Context",
+        ],
+    );
+}
+
+#[test]
+fn param() {
+    let value = json(&["cookbook", "structure.param", "--json"]);
+    assert_eq!(
+        value["trigger"],
+        "The `param` error reports a function or method taking more seats than the configured parameter limit."
+    );
+    verify(
+        "structure.param",
+        &[
+            "impl",
+            "class",
+            "zero `block` depth",
+            "Args",
+            "Params",
+            "Input",
+            "Context",
+            "structure.burr",
+        ],
+    );
+}
+
+#[test]
+fn calibration() {
+    verify(
+        "structure.fanout",
+        &[
+            "subdomain",
+            "mod.rs",
+            "lib.rs",
+            "main.rs",
+            "index.*",
+            "__init__.py",
+            "<stem>.rs",
+            "<stem>/",
+        ],
+    );
+    verify(
+        "structure.word",
+        &[
+            "verb+noun",
+            "qualifier+noun",
+            "util",
+            "helper",
+            "manager",
+            "handler",
+            "context",
+            "common",
+            "misc",
+            "types.*",
+        ],
+    );
+    verify(
+        "structure.receiver",
+        &["Kind::Item", "zero `block` depth", "impl T", "Carry"],
+    );
+    let receiver = text(run(&["cookbook", "structure.receiver"]).stdout);
+    assert!(!receiver.contains("costs one level of depth"), "{receiver}");
+    let value = json(&["cookbook", "structure.receiver", "--json"]);
+    let evidence = value["evidence"].as_str().expect("receiver evidence");
+    assert!(!evidence.contains("costs one level of depth"), "{evidence}");
+    verify(
+        "structure.tuple",
+        &["semantic fields", "Pair", "Triple", "first", "second"],
+    );
 }

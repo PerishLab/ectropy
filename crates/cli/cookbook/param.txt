@@ -1,0 +1,17 @@
+# structure.param
+
+## Trigger
+
+The `param` error reports a function or method taking more seats than the configured parameter limit.
+
+## Solution
+
+Inspect what travels together across callers before changing the signature. Group values that form a true domain value object — such as an endpoint coordinate, a range/span, or a credential pair reused across callers — or move state-holding operations onto a stateful host type via `impl` or `class` methods, which add zero `block` depth. Delete unused or redundant parameters rather than threading them along (see `structure.burr`). Never sweep unrelated arguments into one-shot `Args`, `Params`, `Input`, or `Context` drawer structs solely to silence the arity count.
+
+## Evidence
+
+In `keel` (`query/run.rs`, commit `9eecb54`), `has_right` dropped from 6 parameters to 4 by removing unused `_plan` and grouping `left`/`right` into `Ends`, and `pull` dropped from 6 to 4 by removing unused `_plan` and deriving `target` from `Work`. In `ectropy` itself, hosting `source`, `config`, `marked`, and `findings` on `Scan` (`crates/kernel/src/scan.rs` and `crates/kernel/src/scan/parameter.rs`) keeps `Scan::claim` and `Scan::mark` at 3 explicit parameter seats each (excluding `&mut self`); by contrast, single-caller `Args`, `Params`, `Input`, and `Context` bags only hide the same ungrouped arity inside a synthetic drawer struct.
+
+## EXIT
+
+Delete this entry when the `param` finding itself classifies the excess seats (stateful host receiver, repeated caller value object, or unused seat) and names the replacement boundary at the reported signature.
