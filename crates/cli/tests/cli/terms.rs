@@ -43,9 +43,12 @@ fn declarations() {
     for (terms, note) in [
         ("['qzarn', 'qzarn']", "duplicate term `qzarn`"),
         ("['config']", "`config` is built into"),
+        ("['delivery']", "`delivery` is built into"),
+        ("['huffman']", "`huffman` is built into"),
         ("['distances']", "`distances` is built into"),
         ("['uint']", "`uint` is built into"),
         ("['idx']", "`idx` is reserved by a word role"),
+        ("['manager']", "`manager` is reserved by a word role"),
         ("['ready']", "`ready` is reserved by a word role"),
         ("['filename']", "`filename` is a compound word"),
         ("['qzarncode', 'qzarn']", "`qzarncode` is a compound word"),
