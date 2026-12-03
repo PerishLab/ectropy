@@ -169,7 +169,7 @@ const NEXT: [&str; 10] = [
     "for (const z of s) { SHALLOW }",
     "while (a) { SHALLOW }",
     "do { SHALLOW } while (a);",
-    "switch (a) { default: { if (a) { go(); } } }",
+    "switch (a) { default: { SHALLOW } }",
     "try { SHALLOW } catch { go(); }",
     "const run = () => { SHALLOW };",
     "let run = () => { SHALLOW };",

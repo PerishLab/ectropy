@@ -112,7 +112,13 @@ elseTail  : ( 'else' ( ifExpr / scope ) )? ;
 whileExpr : 'while' head scope ;
 forExpr   : 'for' head scope ;
 loopExpr  : 'loop' scope ;
-matchExpr : 'match' head scope ;
+matchExpr : 'match' head matchBody ;
+matchBody : LBRACE matchItem* RBRACE -> scope ;
+matchItem : '=' '>' armBlock ','? / grouped / listed / stmt ;
+armBlock : LBRACE stmt* RBRACE ;
+grouped : LPAREN piece* RPAREN ;
+listed : LBRACK piece* RBRACK ;
+piece : grouped / listed / !RPAREN !RBRACK stmt ;
 
 scope : LBRACE stmt* RBRACE -> scope ;
 structLit : path LBRACE stmt* RBRACE -> literal ;

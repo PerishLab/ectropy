@@ -125,9 +125,6 @@ fn nested() {
 fn real() {
     let deep = "if (a) { if (b) { go(); } }";
     let held = [
-        format!("switch (a) {{ case 'a': {{ {deep} }} }}"),
-        format!("switch (a) {{ case 'a': case 'b': {{ {deep} }} }}"),
-        format!("switch (a) {{ case 'a': go(); break; default: {{ {deep} }} }}"),
         format!("{{ {{ {deep} }} }}"),
         format!("go(); {{ {{ {deep} }} }}"),
         format!("if (a) {{ go(); }} else {{ while (b) {{ {deep} }} }}"),
@@ -139,6 +136,19 @@ fn real() {
     for line in held {
         agree(&build(&line), &one);
     }
+    let switch = [
+        format!("switch (a) {{ case 'a': {{ {deep} }} }}"),
+        format!("switch (a) {{ case 'a': case 'b': {{ {deep} }} }}"),
+        format!("switch (a) {{ case 'a': go(); break; default: {{ {deep} }} }}"),
+    ];
+    for line in switch {
+        agree(&build(&line), &Marks::new());
+        agree(&build(&format!("if (a) {{ {line} }}")), &one);
+    }
+    agree(
+        &build(&format!("switch (a) {{ case 'a': {{ {{ {deep} }} }} }}")),
+        &one,
+    );
 }
 
 const BODY: &str = "const deepValue = input;
