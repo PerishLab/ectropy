@@ -41,6 +41,14 @@ carrying more than one idea. Markup has its own depth axis because wrapper
 composition is independent of code scope. Excessive directory width signals an
 unnamed grouping. Oversized files are moved, not squeezed.
 
+Directory width (`fanout`) counts logical child entries inside a directory.
+Container self-entry files (`mod.rs`, `lib.rs`, `main.rs`, `index.*`,
+`__init__.py`) describe their own directory rather than consuming a child
+`fanout` slot within it. In Rust source trees outside `tests` roots, a facade
+file `<stem>.rs` paired with its sibling directory `<stem>/` coalesces as one
+logical module slot; under `tests` roots Cargo compiles `<stem>.rs` as an
+integration-test crate, so the file and directory remain distinct entries.
+
 The `file` law counts physical lines carrying structure. It skips blank lines
 outside multiline literals and lines occupied only by parsed module wiring
 (Rust `use` and bodyless `mod`, Python imports, and web script imports and
@@ -222,6 +230,11 @@ parameter, or a flat tuple / destructuring target in Rust or TypeScript
 same unread calibration). An `if` that is itself
 a braceless body links no ladder outside that body. Such a body adds a block
 level as its braced spelling does.
+
+Multi-way selection follows `if` / `else if` / `elif` scope parity: `match`
+(Rust and Python) and `switch` (TypeScript/JSX) carry one `scope` level across
+the construct and its immediate arm bodies, while explicit nested blocks and
+inner control statements inside an arm still add depth.
 
 TSX extends the TypeScript grammar without teaching kernel about React. Paired
 elements, self-closing elements, and fragments become `markup`; brace

@@ -6,13 +6,17 @@ A tuple carries more positions than the configured limit.
 
 ## Solution
 
-Name the product and its fields. Keep a tuple only when its positions are the
-irreducible shape of a foreign wire boundary, then declare that narrow boundary.
+Name the actual domain product and its semantic fields. Never evade `tuple` with
+generic positional stand-ins such as `Pair` or `Triple` (`first`, `second`).
+Keep a tuple only when its positions are the irreducible shape of a foreign wire
+boundary, then declare that narrow boundary.
 
 ## Evidence
 
-The replacement exposes field names at every construction, return, and
-destructuring site. Tests cover the named product and the boundary conversion.
+Replacing anonymous tuples with domain records exposes meaningful field names at
+every construction, return, and destructuring site, whereas generic `Pair` or
+`Triple` stand-ins preserve positional coupling behind a struct name. Tests
+cover the named product and the boundary conversion.
 
 ## EXIT
 

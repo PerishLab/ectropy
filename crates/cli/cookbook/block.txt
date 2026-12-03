@@ -1,0 +1,17 @@
+# structure.block
+
+## Trigger
+
+The `block` error reports scope nesting past the configured block limit.
+
+## Solution
+
+Flatten control flow before extracting helpers. Invert nested conditions into early `return` or `continue` guard clauses so the main path stays at the function's outer scope. Flatten repeated conditional branches into a single `match` or `switch` dispatch, whose immediate arm bodies share one selection level on parity with `if` / `else if` / `elif`. When a loop body genuinely owns a separate responsibility, extract a named sub-operation around a real domain boundary. Never invent fake `*step` helper splits paired with one-shot carrier records (`Carry`, `Progress`, `Input`, `Context`) merely to launder indentation across function boundaries.
+
+## Evidence
+
+In `ectropy` itself, `Scan::claim` (`crates/kernel/src/scan.rs`) uses early-return guards (`node.kind != kind`, `banned`, `!granted`) and one `match syntax` expression to stay at `block` depth 3 instead of nesting 5 levels deep, and `fanout` (`crates/kernel/src/path.rs`) uses an early `continue` guard inside its directory loop to keep its body at depth 3; by contrast, mechanical `*step` splits paired with one-shot `Carry`, `Progress`, `Input`, or `Context` structs only push the same control nesting across synthetic helper signatures.
+
+## EXIT
+
+Delete this entry when the `block` finding itself names the enclosing scope chain and the concrete flattening move (early guard clause, single-level `match`/`switch` dispatch, or cohesive sub-operation extraction) at the reported span.
