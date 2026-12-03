@@ -58,8 +58,9 @@ withStmt : 'async'? 'with' header ':' suite ;
 tryStmt : 'try' ':' suite exceptPart+ elsePart? finallyPart? / 'try' ':' suite finallyPart ;
 exceptPart : 'except' header ':' suite / 'except' ':' suite ;
 finallyPart : 'finally' ':' suite ;
-matchStmt : 'match' header ':' suite ;
-caseStmt : 'case' header ':' suite ;
+matchStmt : 'match' header ':' (matchBody / inline) ;
+matchBody : NEWLINE INDENT caseStmt+ DEDENT -> scope ;
+caseStmt : 'case' header ':' (NEWLINE INDENT stmt+ DEDENT / imports / rest NEWLINE) ;
 
 suite : scope / inline ;
 scope : NEWLINE INDENT stmt+ DEDENT -> scope ;
