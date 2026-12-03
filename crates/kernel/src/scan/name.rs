@@ -1,5 +1,5 @@
-pub(crate) fn compound(name: &str) -> bool {
-    segments(name) > 1 || crate::lexicon::compound(name)
+pub(crate) fn compound(name: &str, terms: &[String]) -> bool {
+    segments(name) > 1 || crate::lexicon::joined(name, terms)
 }
 
 fn segments(name: &str) -> usize {

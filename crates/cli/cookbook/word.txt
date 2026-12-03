@@ -6,6 +6,8 @@ The `word` law fires on a compound declared name or path atom, or on a built-in 
 Lowercase joins such as `filename`, `keyfile`, and `hascode` fire when known
 atoms account for the full spelling. A known whole atom such as `metadata`
 or `websocket` passes.
+An unused root term produces a `word` finding on the manifest. Invalid term
+lists fail configuration loading.
 
 ## Solution
 
@@ -14,6 +16,19 @@ Factor compound names along real semantic boundaries: split verb+noun names into
 For a drawer such as `common` or `types`, move each declaration to the module named for its responsibility, such as `codec` or `syntax`. Replace a `Pair` with a domain record such as `Interval { start, end }`. Replace ordinal fields with their meaning. When `Args` or `Params` only carries seats between two functions, give the operation a receiver or pass its meaningful inputs directly. When several operations genuinely share the value, name the model they share.
 
 Keep scratch names inside a short local computation. Expose `token` or `operator` in an owned declaration where callers use that domain. Replace `count: bool` with a predicate such as `ready`. Name the elements in `data: [usize; 4]` with a word such as `offsets`. Name a Rust unit-returning mutation `validate` and a predicate `valid`. `State`, `Input`, `Output`, and `Progress` can name real models. `span`, `lock`, and `seal` can name a thing or its associated action. DESIGN describes which readers supply each role.
+
+Declare repository-specific atoms with `terms = ["qzarn"]` in root `plumb.toml`
+under `[ectropy]`, or at the top level of legacy `ectropy.toml`. Keep at most
+20 distinct entries of 2 to 32 lowercase ASCII letters. Remove duplicates
+and built-in spellings. Rename role-reserved terms to precise domain names and
+factor compounds along the boundaries above. Declared terms also participate
+in lowercase splitting, so `qzarncode` can become `qzarn::code`.
+
+For an unused-term finding, correct the spelling to match a checked path atom
+or an owned declaration, or remove the stale entry. An unrenamed import,
+an external contract name, a comment, and a string leave the term unused.
+Scan the repository root to check usage across its files. Unknown names without
+a qualifying split still pass the lexical check.
 
 ## Evidence
 

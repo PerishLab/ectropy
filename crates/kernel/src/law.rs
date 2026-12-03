@@ -112,7 +112,7 @@ pub const LAWS: &[Law] = &[
     },
     Law {
         name: "word",
-        note: "a compound name or a single word disallowed in its path or declaration role",
+        note: "a compound name, a name disallowed in its path or declaration role, or an unused root term",
         exempt: false,
     },
 ];

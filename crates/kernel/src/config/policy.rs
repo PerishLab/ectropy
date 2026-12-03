@@ -1,5 +1,6 @@
 use super::overlay::{self, Overlay};
 use super::{Config, Error, File, shape, validate};
+use crate::lexicon;
 use plumb::depot::Rules;
 use serde::Deserialize;
 use std::fs;
@@ -51,6 +52,7 @@ pub(super) fn load(root: &Path) -> Result<Config, Error> {
         }),
         Source::Depot(Some(overlay)) => {
             let mut file = File::default();
+            terms(&overlay)?;
             overlay.apply(&mut file);
             validate::run(&file)?;
             Ok(Config { file })
@@ -65,6 +67,7 @@ pub fn resolve(root: &Path, rules: &Rules, overlay: Option<Overlay>) -> Result<C
         shape::apply(root, rules, &mut file)?;
     }
     if let Some(overlay) = overlay {
+        terms(&overlay)?;
         overlay.apply(&mut file);
     }
     validate::run(&file)?;
@@ -72,9 +75,17 @@ pub fn resolve(root: &Path, rules: &Rules, overlay: Option<Overlay>) -> Result<C
 }
 
 fn legacy(path: &Path) -> Result<Config, Error> {
-    let file = radicula_config::load(path).map_err(|source| Error::new(source.to_string()))?;
+    let file: File =
+        radicula_config::load(path).map_err(|source| Error::new(source.to_string()))?;
+    lexicon::validate(&file.terms)
+        .map_err(|note| Error::new(format!("{}: {note}", path.display())))?;
     validate::run(&file)?;
     Ok(Config { file })
+}
+
+fn terms(overlay: &Overlay) -> Result<(), Error> {
+    lexicon::validate(&overlay.terms)
+        .map_err(|note| Error::new(format!("plumb.toml [ectropy]: {note}")))
 }
 
 fn limits(rules: &Rules, file: &mut File) -> Result<(), Error> {

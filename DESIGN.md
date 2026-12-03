@@ -21,8 +21,8 @@ A word is one vocabulary atom in its language namespace, not necessarily one
 English word. Single-word pressure points downward to namespace rules and
 upward to the product vocabulary. Paths below a module root are names on the
 same terms, so fusing a compound directory into a compound file cannot evade
-the law. `word` admits no boundary exemption, toggle, or term registry; the
-vocabulary stays live through the CLI projection.
+the law. `word` admits no boundary exemption, toggle, or allowlist. The root
+domain vocabulary is checked by the regular scan.
 
 Single-word follows name ownership rather than spelling alone. Identifiers
 declared by the repository — its own declarations and explicit local aliases
@@ -74,7 +74,7 @@ atoms and owned declarations.
 
 The same built-in matrix drives the scan and `kernel::lexicon::refused(word)`.
 The query answers whether the spelling is reserved by any refusal role. Root
-vocabulary validation can use it even when that spelling is legitimate in
+vocabulary validation uses it even when that spelling is legitimate in
 another role. The scan joins the mask with the roles the grammar projects on
 an owned name. A bare TypeScript re-export keeps its existing spelling check.
 An explicit export alias supplies an owned name for the role check. A role
@@ -109,6 +109,37 @@ extra parameter-name checks have no equivalent in this projection. Parameter
 names remain outside Ectropy's `word` evidence, including in foreign or
 overridden signatures. The grammar uses explicit syntax and leaves alias,
 type and usage resolution to the target toolchain.
+
+### Root domain vocabulary
+
+Declare domain atoms under `[ectropy]` in the scan root's `plumb.toml`.
+
+```toml
+[ectropy]
+terms = ["qzarn"]
+```
+
+With legacy root `ectropy.toml`, put `terms` at the top level. The existing
+conflict check applies when both formats declare Ectropy policy. The list
+belongs to the scan root and applies across its module roots. A nested manifest
+has no effect on the scan rooted above it.
+
+The list holds up to 20 distinct spellings of 2 to 32 lowercase ASCII letters.
+Entries reserved by a word role, built-in atoms or split stems, and compounds
+are configuration errors (exit 2). The same split algorithm checks the list
+and the terrain, using the built-in pieces and the root terms. The fixture
+`qzarncode` is a compound when `qzarn` is declared. Unknown names without a
+qualifying split still pass the lexical check, including in a repository that
+declares terms. Separator, case, and role checks apply as usual.
+
+The full scan counts case-insensitive whole-name matches in checked path
+atoms and owned `Word` nodes, including explicit local aliases. Paths use the
+existing module-root and extension boundaries. A declaration supplies usage
+evidence across the scan, including when callers live in other files. The scan
+uses syntactic ownership and performs no binding resolution. Bare imports and
+re-exports, adopted signatures, references alone, comments, strings, and
+excluded source supply no usage evidence. An unused entry yields a `word`
+finding on the root manifest (exit 1).
 
 ### Structural laws
 
@@ -437,7 +468,7 @@ ecosystem dependency rules, and repository shape remain outside adapters.
 
 The law catalog is the source of truth for the current named refusals and their
 boundary eligibility. `ectropy law` exposes it directly; documents do not copy
-an inventory that can drift. Configuration selects scan globs, module roots,
+an inventory that can drift. Configuration selects scan globs, module roots, domain terms,
 limits, comment policy, syntax grants and bans, and justified boundaries.
 Unknown fields, unknown laws, malformed globs, and empty reasons are
 operational errors.

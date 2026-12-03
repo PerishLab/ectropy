@@ -1,5 +1,6 @@
 mod fanout;
 mod roles;
+mod terms;
 mod terrain;
 
 use std::fs;

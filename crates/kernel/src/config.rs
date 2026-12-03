@@ -42,6 +42,7 @@ pub fn load(root: &Path) -> Result<Config, Error> {
 #[derive(Deserialize, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct File {
+    pub terms: Vec<String>,
     pub scan: Scan,
     pub module: Module,
     pub limit: Limit,

@@ -4,6 +4,7 @@ use serde::Deserialize;
 #[derive(Deserialize, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct Overlay {
+    pub terms: Vec<String>,
     pub scan: Scan,
     pub module: Module,
     pub limit: Limit,
@@ -80,6 +81,7 @@ impl Limit {
 
 impl Overlay {
     pub(super) fn apply(self, file: &mut File) {
+        file.terms = self.terms;
         if let Some(include) = self.scan.include {
             union(&mut file.scan.include, include);
             file.scan.all = false;

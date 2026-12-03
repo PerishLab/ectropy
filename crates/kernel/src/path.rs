@@ -1,5 +1,5 @@
 use crate::Finding;
-use crate::config::Config;
+use crate::config::{Config, Module};
 use crate::lexicon::refusal;
 use crate::recovery::{FANOUT, code};
 use crate::scan::compound;
@@ -23,15 +23,23 @@ pub fn depth(path: &str, config: &Config) -> Option<Finding> {
 }
 
 pub fn word(path: &str, config: &Config) -> Vec<Finding> {
-    let Some(parts) = config.file.module.tail(path) else {
-        return Vec::new();
-    };
-    parts
-        .iter()
-        .enumerate()
-        .flat_map(|(index, part)| atoms(part, index + 1 == parts.len()))
-        .filter_map(|name| named(name, path))
+    config
+        .file
+        .module
+        .names(path)
+        .filter_map(|name| named(name, path, &config.file.terms))
         .collect()
+}
+
+impl Module {
+    pub(crate) fn names<'a>(&self, path: &'a str) -> impl Iterator<Item = &'a str> {
+        let parts = self.tail(path).unwrap_or_default();
+        let length = parts.len();
+        parts
+            .into_iter()
+            .enumerate()
+            .flat_map(move |(index, part)| atoms(part, index + 1 == length))
+    }
 }
 
 fn atoms(part: &str, file: bool) -> Vec<&str> {
@@ -46,9 +54,9 @@ pub fn source(extension: &str) -> bool {
     grammar::Reader::named(extension).is_some()
 }
 
-fn named(name: &str, path: &str) -> Option<Finding> {
+fn named(name: &str, path: &str, terms: &[String]) -> Option<Finding> {
     let flat = name.replace('-', "_");
-    if compound(&flat) {
+    if compound(&flat, terms) {
         return Some(Finding::word(path, name));
     }
     let mut roles = Roles::default();
