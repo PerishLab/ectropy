@@ -1,8 +1,11 @@
 mod form;
 mod mask;
+mod terms;
 
 pub(crate) use mask::refusal;
 pub use mask::refused;
+pub use terms::Usage;
+pub(crate) use terms::validate;
 
 use std::sync::OnceLock;
 
@@ -72,6 +75,10 @@ pub fn atom(word: &str) -> bool {
 }
 
 pub fn compound(name: &str) -> bool {
+    joined(name, &[])
+}
+
+pub(crate) fn joined(name: &str, terms: &[String]) -> bool {
     let size = name.len();
     if !(5..=LIMIT).contains(&size) || !name.bytes().all(|byte| byte.is_ascii_lowercase()) {
         return false;
@@ -88,7 +95,7 @@ pub fn compound(name: &str) -> bool {
             continue;
         }
         for end in start + 2..=size {
-            if end - start == size || !piece(&name[start..end]) {
+            if end - start == size || !piece(&name[start..end], terms) {
                 continue;
             }
             reached[end] = true;
@@ -98,8 +105,8 @@ pub fn compound(name: &str) -> bool {
     wide[size]
 }
 
-fn piece(part: &str) -> bool {
-    atom(part) || STEMS.contains(&part)
+fn piece(part: &str, terms: &[String]) -> bool {
+    atom(part) || STEMS.contains(&part) || terms.iter().any(|term| term == part)
 }
 
 fn stored(key: &str) -> bool {

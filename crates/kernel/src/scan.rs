@@ -203,7 +203,7 @@ impl<'a> Scan<'a> {
             return;
         }
         let name = self.word(node);
-        if compound(name) {
+        if compound(name, &self.config.file.terms) {
             self.mark(node.span.start, "word", name);
         } else if let Some(note) = refusal(name, node.roles) {
             self.mark(node.span.start, "word", &format!("{name}: {note}"));

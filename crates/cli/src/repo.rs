@@ -1,5 +1,6 @@
 use crate::Error;
 use kernel::config::{Config, Glob};
+use kernel::lexicon::Usage;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::fs;
@@ -14,6 +15,13 @@ pub(crate) struct Terrain {
 pub(crate) struct Repo {
     base: PathBuf,
     config: Config,
+    manifest: &'static str,
+}
+
+struct Survey<'a> {
+    findings: Vec<kernel::Finding>,
+    records: Vec<kernel::schema::Record>,
+    ledger: Usage<'a>,
 }
 
 impl Repo {
@@ -30,17 +38,22 @@ impl Repo {
                 root.display()
             )));
         }
-        let config = match kernel::config::inspect(&base)
+        let (config, manifest) = match kernel::config::inspect(&base)
             .map_err(|source| Error::note(source.to_string()))?
         {
-            kernel::config::Source::Legacy(config) => config,
+            kernel::config::Source::Legacy(config) => (config, "ectropy.toml"),
             kernel::config::Source::Depot(overlay) => {
                 let rules = crate::depot::resolve()?;
-                kernel::config::resolve(&base, &rules, overlay)
-                    .map_err(|source| Error::note(source.to_string()))?
+                let config = kernel::config::resolve(&base, &rules, overlay)
+                    .map_err(|source| Error::note(source.to_string()))?;
+                (config, "plumb.toml")
             }
         };
-        Ok(Self { base, config })
+        Ok(Self {
+            base,
+            config,
+            manifest,
+        })
     }
 
     #[locus::trace(with = plumb::observation::view())]
@@ -167,44 +180,56 @@ impl Repo {
 
     #[locus::trace(with = plumb::observation::view())]
     pub(crate) fn scan(&self, terrain: &Terrain) -> Result<Vec<kernel::Finding>, Error> {
-        let files = &terrain.files;
-        let mut findings: Vec<kernel::Finding> = terrain
-            .gaps
-            .iter()
-            .map(|gap| kernel::Finding::gap(gap))
-            .collect();
-        let mut records = Vec::new();
-        for path in files {
-            self.one(path, &mut findings, &mut records)?;
+        let mut survey = Survey {
+            findings: terrain
+                .gaps
+                .iter()
+                .map(|gap| kernel::Finding::gap(gap))
+                .collect(),
+            records: Vec::new(),
+            ledger: Usage::new(&self.config),
+        };
+        for path in &terrain.files {
+            self.one(path, &mut survey)?;
         }
-        findings.extend(kernel::schema::check(&records, &self.config));
-        let seats = files
+        let seats = terrain
+            .files
             .iter()
             .map(|path| self.relative(path))
             .collect::<Result<Vec<_>, _>>()?;
-        findings.extend(kernel::path::fanout(&seats, &self.config));
-        Ok(findings)
+        survey
+            .findings
+            .extend(kernel::schema::check(&survey.records, &self.config));
+        survey
+            .findings
+            .extend(kernel::path::fanout(&seats, &self.config));
+        survey
+            .findings
+            .extend(survey.ledger.findings(self.manifest));
+        Ok(survey.findings)
     }
 
-    fn one(
-        &self,
-        path: &Path,
-        findings: &mut Vec<kernel::Finding>,
-        records: &mut Vec<kernel::schema::Record>,
-    ) -> Result<(), Error> {
+    fn one(&self, path: &Path, survey: &mut Survey<'_>) -> Result<(), Error> {
         let rel = self.relative(path)?;
         if let Some(hit) = kernel::path::depth(&rel, &self.config) {
-            findings.push(hit);
+            survey.findings.push(hit);
         }
-        findings.extend(kernel::path::word(&rel, &self.config));
+        survey
+            .findings
+            .extend(kernel::path::word(&rel, &self.config));
         let text = self.read(path)?;
         let source = grammar::Source { path: rel, text };
         let (node, lines) = kernel::inspect(&source);
         if let Some(hit) = kernel::path::length(&source.path, lines, &self.config) {
-            findings.push(hit);
+            survey.findings.push(hit);
         }
-        records.extend(kernel::schema::project(&source, &node));
-        findings.extend(kernel::check(&source, &node, &self.config));
+        survey.ledger.observe(&source, &node, &self.config);
+        survey
+            .records
+            .extend(kernel::schema::project(&source, &node));
+        survey
+            .findings
+            .extend(kernel::check(&source, &node, &self.config));
         Ok(())
     }
 
