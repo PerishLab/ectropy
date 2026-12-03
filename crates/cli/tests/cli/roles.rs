@@ -58,6 +58,37 @@ fn atoms() {
     scan("formation/cargo.rs", "fn delivery() {}\n", &[]);
     scan("huffman/append.rs", "fn knowledge() {}\n", &[]);
     scan("lifecycle/namespace.rs", "fn timeout() {}\n", &[]);
+    scan(
+        "interaction/bitmap.rs",
+        "mod orchestration;
+fn bookmark() {}
+fn collector() {}
+fn desktop() {}
+fn downstream() {}
+fn inspector() {}
+fn membership() {}
+fn production() {}
+fn removal() {}
+fn subscription() {}
+fn substrate() {}
+fn termination() {}
+fn topic() {}
+fn transaction() {}
+",
+        &[],
+    );
+    scan(
+        "violations/datagram.rs",
+        "fn inode() {}
+fn inodes() {}
+fn iterator() {}
+fn mapping() {}
+fn mappings() {}
+fn subnet() {}
+fn violation() {}
+",
+        &[],
+    );
 }
 
 #[test]
