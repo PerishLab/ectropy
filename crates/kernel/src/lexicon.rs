@@ -1,4 +1,8 @@
 mod form;
+mod mask;
+
+pub(crate) use mask::refusal;
+pub use mask::refused;
 
 use std::sync::OnceLock;
 

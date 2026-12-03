@@ -28,6 +28,7 @@ pub(crate) fn parse(source: &Source) -> Cst {
     let root = rows.stack.pop().unwrap();
     Cst {
         kind: Kind::Root,
+        roles: Default::default(),
         span: Span {
             start: 0,
             end: source.text.len(),
@@ -69,6 +70,7 @@ impl Rows<'_> {
         let done = self.stack.pop().unwrap();
         let node = Cst {
             kind: Kind::Scope,
+            roles: Default::default(),
             span: Span {
                 start: done.start,
                 end: at,

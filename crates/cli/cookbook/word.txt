@@ -2,7 +2,7 @@
 
 ## Trigger
 
-The `word` law fires on a compound declared name or path atom.
+The `word` law fires on a compound declared name or path atom, or on a built-in refusal in a role the grammar can prove.
 Lowercase joins such as `filename`, `keyfile`, and `hascode` fire when known
 atoms account for the full spelling. A known whole atom such as `metadata`
 or `websocket` passes.
@@ -11,9 +11,15 @@ or `websocket` passes.
 
 Factor compound names along real semantic boundaries: split verb+noun names into a module or type plus a verb method or function (`token::verify`, `lease.renew()`), and split qualifier+noun names into a nested value record, field path, or enum variant (`key.file`, `codec::Encoding`, `Status::Pending`) instead of smashing words together (`hascode`, `keyfile`) or overloading opaque nouns (`hold`). Never replace compound names with vague poison drawer words (`util`, `helper`, `manager`, `handler`, `context`, `common`, `misc`, `types.*`) that erase domain meaning. For external wire or config keys in Rust, decouple internal field names with `#[serde(rename = "...")]` or nested config tables. Respect name ownership: imports without renames, Rust trait `impl ... for ...` member signatures, `extern` FFI symbols, and TypeScript non-function object-literal data keys (`{ has_code: ... }`) already lie outside `word`. For TypeScript external object-literal callback bindings (such as DOM, Vite, or `ProxyHandler` hooks like `appendChild`, `resolveId`, and `ownKeys`), quote the external property or method key (`"resolveId"(id) {}`, `"ownKeys": (target) => ...`) instead of weakening `word` or mechanically lifting wrapper functions; quoted keys stay outside `word` while parameters and bodies remain checked. For ambient external TypeScript interfaces, use `declare interface` (or `export declare interface`) with quoted external member keys (`"appendChild"(node: Node): Node`, `"healthUrl": string | null`) instead of `Record<"...">` intersections.
 
+For a drawer such as `common` or `types`, move each declaration to the module named for its responsibility, such as `codec` or `syntax`. Replace a `Pair` with a domain record such as `Interval { start, end }`. Replace ordinal fields with their meaning. When `Args` or `Params` only carries seats between two functions, give the operation a receiver or pass its meaningful inputs directly. When several operations genuinely share the value, name the model they share.
+
+Keep scratch names inside a short local computation. Expose `token` or `operator` in an owned declaration where callers use that domain. Replace `count: bool` with a predicate such as `ready`. Name the elements in `data: [usize; 4]` with a word such as `offsets`. Name a Rust unit-returning mutation `validate` and a predicate `valid`. `State`, `Input`, `Output`, and `Progress` can name real models. `span`, `lock`, and `seal` can name a thing or its associated action. DESIGN describes which readers supply each role.
+
 ## Evidence
 
 Across `locus`, `folio`, `ensign`, `plectron`, and `design`, factoring `content_encoding` into `codec::Encoding` and splitting verb+noun helpers into type methods kept code clear without comments, whereas smashing `hascode` in TypeScript object literals, `keyfile` in config structs, or dumping modules under `util`/`helper`/`types.*` drawers evaded the check without improving structure. Quoting external protocol keys (`"appendChild"`, `"resolveId"`, `"ownKeys"`) in object literals and `declare interface` contracts removes `Record<"...">` intersections and mechanical callback lifting while keeping repository-owned names strictly single-word.
+
+Simplex `b48295a` supplies CLI corpus cases for published scratch names, `Pair`, Boolean `count`, mutating `valid`, and raw-array `data`, with a value-returning `data` function as a positive example. Ectropy checks these roles at owned declarations and paths with Rust, TypeScript/JavaScript and Python fixtures.
 
 ## EXIT
 

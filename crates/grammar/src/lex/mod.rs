@@ -1,10 +1,10 @@
 use crate::format::Rule;
 use crate::peg::matches;
 
-mod context;
+mod mode;
 mod shield;
 
-use context::Context;
+use mode::Mode;
 use shield::Shield;
 
 pub struct Token {
@@ -21,24 +21,24 @@ pub enum Slot {
 }
 
 pub fn lex(rules: &[Rule], bytes: &[u8]) -> Vec<Token> {
-    Lexer::new(rules, bytes, Context::code()).run()
+    Lexer::new(rules, bytes, Mode::code()).run()
 }
 
 pub fn web(rules: &(Vec<Rule>, Vec<Rule>), bytes: &[u8]) -> Vec<Token> {
-    Lexer::new(&rules.0, bytes, Context::of(&rules.1)).run()
+    Lexer::new(&rules.0, bytes, Mode::of(&rules.1)).run()
 }
 
 struct Lexer<'a> {
     rules: &'a [Rule],
     bytes: &'a [u8],
     tokens: Vec<Token>,
-    context: Context,
+    context: Mode,
     shield: Shield,
     shut: Option<usize>,
 }
 
 impl<'a> Lexer<'a> {
-    fn new(rules: &'a [Rule], bytes: &'a [u8], context: Context) -> Self {
+    fn new(rules: &'a [Rule], bytes: &'a [u8], context: Mode) -> Self {
         Lexer {
             rules,
             bytes,
@@ -118,7 +118,7 @@ impl<'a> Lexer<'a> {
     }
 
     fn hole(&self, from: usize) -> Option<usize> {
-        let mut sub = Lexer::new(self.rules, self.bytes, Context::hole());
+        let mut sub = Lexer::new(self.rules, self.bytes, Mode::hole());
         let mut at = from;
         while at < self.bytes.len() {
             at = sub.once(at);
@@ -149,7 +149,7 @@ impl<'a> Lexer<'a> {
             .rules
             .iter()
             .filter(|rule| open || !rule.tagged("regex"))
-            .filter(|rule| !text || !context::literal(&rule.name))
+            .filter(|rule| !text || !mode::literal(&rule.name))
         {
             best = better(best, rule, matches(&rule.pat, self.bytes, at), at);
         }

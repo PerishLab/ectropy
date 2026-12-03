@@ -23,7 +23,7 @@ fn dispatch(times: usize) -> Marks {
 }
 
 #[test]
-fn handlers() {
+fn events() {
     let want = body();
     for template in [
         "<button onclick={() => { BODY }}>go</button>",

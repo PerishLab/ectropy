@@ -1,4 +1,5 @@
 mod fanout;
+mod roles;
 mod terrain;
 
 use std::fs;
@@ -64,7 +65,7 @@ fn malformed() {
 #[test]
 fn unreadable() {
     let seat = Seat::new();
-    fs::write(seat.path().join("bad.rs"), [0xff, 0xfe]).expect("write source");
+    fs::write(seat.path().join("fault.rs"), [0xff, 0xfe]).expect("write source");
     let output = run(&[seat.path().to_str().expect("path")]);
     assert_eq!(output.status.code(), Some(2));
     assert!(text(&output.stderr).contains("cannot read"));
@@ -79,12 +80,12 @@ fn empty() {
         "[scan]\ninclude = []\nexclude = []\n",
     )
     .expect("write config");
-    fs::write(seat.path().join("bad.rs"), [0xff, 0xfe]).expect("write source");
+    fs::write(seat.path().join("fault.rs"), [0xff, 0xfe]).expect("write source");
     let output = run(&[seat.path().to_str().expect("path")]);
     assert_eq!(output.status.code(), Some(1));
     assert!(text(&output.stderr).is_empty());
     let stdout = text(&output.stdout);
-    assert!(stdout.contains("bad.rs coverage"), "{stdout}");
+    assert!(stdout.contains("fault.rs coverage"), "{stdout}");
     assert!(stdout.contains("1 error"), "{stdout}");
 }
 
@@ -176,11 +177,11 @@ fn configured() {
         "[scan]\ninclude = [\"crates/**/*.rs\"]\n",
     )
     .expect("write config");
-    fs::write(source.join("bad.rs"), "fn bad_name() {}\n").expect("write source");
+    fs::write(source.join("fault.rs"), "fn bad_name() {}\n").expect("write source");
     let output = run(&[seat.path().to_str().expect("path")]);
     assert_eq!(output.status.code(), Some(1));
     assert!(
-        text(&output.stdout).contains("crates/lib/src/bad.rs:1:4 word bad_name"),
+        text(&output.stdout).contains("crates/lib/src/fault.rs:1:4 word bad_name"),
         "{}",
         text(&output.stdout)
     );
@@ -189,7 +190,7 @@ fn configured() {
 #[test]
 fn error() {
     let seat = Seat::new();
-    fs::write(seat.path().join("bad.rs"), "fn read_file() {}\n").expect("write source");
+    fs::write(seat.path().join("fault.rs"), "fn read_file() {}\n").expect("write source");
     let root = seat.path().to_str().expect("path");
     let output = run(&[root]);
     assert_eq!(output.status.code(), Some(1));
@@ -202,7 +203,7 @@ fn error() {
 #[test]
 fn coverage() {
     let seat = Seat::new();
-    fs::write(seat.path().join("bad.rs"), "@\n").expect("write source");
+    fs::write(seat.path().join("fault.rs"), "@\n").expect("write source");
     let output = run(&[seat.path().to_str().expect("path")]);
     assert_eq!(output.status.code(), Some(1));
     let stdout = text(&output.stdout);
@@ -256,7 +257,7 @@ fn symlink() {
 
     let seat = Seat::new();
     let outside = Seat::new();
-    fs::write(outside.path().join("bad.rs"), "fn bad_name() {}\n").expect("write source");
+    fs::write(outside.path().join("fault.rs"), "fn bad_name() {}\n").expect("write source");
     symlink(outside.path(), seat.path().join("outside")).expect("link directory");
     let output = run(&[seat.path().to_str().expect("path")]);
     assert!(output.status.success());

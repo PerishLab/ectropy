@@ -1,4 +1,5 @@
 pub(crate) mod measure;
+mod role;
 pub(crate) mod syntax;
 
 #[cfg(test)]
@@ -31,6 +32,7 @@ pub fn run(rules: &[Rule], toks: &[Token], src: &[u8], end: usize) -> Cst {
     let kids = state.start();
     Cst {
         kind: Kind::Root,
+        roles: Default::default(),
         span: Span { start: 0, end },
         kids,
     }
@@ -80,6 +82,7 @@ impl<'b> State<'b> {
         let close = self.toks[end - 1].end;
         Cst {
             kind: Kind::Loose,
+            roles: Default::default(),
             span: Span { start, end: close },
             kids: Vec::new(),
         }
@@ -91,8 +94,15 @@ impl<'b> State<'b> {
         Some(self.wrap(r, at, next, kids))
     }
 
-    fn wrap(&self, r: &Rule, at: usize, next: usize, kids: Vec<Cst>) -> (usize, Vec<Cst>) {
-        match kind(r) {
+    fn wrap(&self, r: &Rule, at: usize, next: usize, mut kids: Vec<Cst>) -> (usize, Vec<Cst>) {
+        let tag = r.tag.as_deref().unwrap_or("");
+        if let Some(role) = role::word(tag) {
+            let mut word = node(Kind::Word, self.span(at, next), kids);
+            word.roles.add(role);
+            return (next, vec![word]);
+        }
+        role::decorate(tag, &mut kids);
+        match kind(tag) {
             Some(kind) => (next, vec![node(kind, self.span(at, next), kids)]),
             None => (next, kids),
         }
@@ -231,24 +241,29 @@ impl<'b> State<'b> {
     }
 }
 
-fn kind(r: &Rule) -> Option<Kind> {
-    match r.tag.as_deref() {
-        Some("header") => Some(Kind::Header),
-        Some("scope") => Some(Kind::Scope),
-        Some("item") => Some(Kind::Item),
-        Some("literal") => Some(Kind::Literal),
-        Some("word") => Some(Kind::Word),
-        Some("test") => Some(Kind::Test),
-        Some("probe") => Some(Kind::Probe),
-        Some("receiver") => Some(Kind::Receiver),
-        Some("param") => Some(Kind::Param),
-        Some("markup") => Some(Kind::Markup),
-        Some("style") => Some(Kind::Style),
-        Some("loose") => Some(Kind::Loose),
+fn kind(tag: &str) -> Option<Kind> {
+    match tag {
+        "header" => Some(Kind::Header),
+        "scope" => Some(Kind::Scope),
+        "item" => Some(Kind::Item),
+        "literal" => Some(Kind::Literal),
+        "word" => Some(Kind::Word),
+        "test" => Some(Kind::Test),
+        "probe" => Some(Kind::Probe),
+        "receiver" => Some(Kind::Receiver),
+        "param" => Some(Kind::Param),
+        "markup" => Some(Kind::Markup),
+        "style" => Some(Kind::Style),
+        "loose" => Some(Kind::Loose),
         _ => None,
     }
 }
 
 fn node(kind: Kind, span: Span, kids: Vec<Cst>) -> Cst {
-    Cst { kind, span, kids }
+    Cst {
+        kind,
+        roles: Default::default(),
+        span,
+        kids,
+    }
 }

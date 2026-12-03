@@ -6,7 +6,10 @@ mod lex;
 mod markdown;
 mod parse;
 mod peg;
+mod role;
 mod rules;
+
+pub use role::{Role, Roles};
 
 use lex::{Slot, Token};
 
@@ -131,6 +134,7 @@ pub struct Span {
 
 pub struct Cst {
     pub kind: Kind,
+    pub roles: Roles,
     pub span: Span,
     pub kids: Vec<Cst>,
 }
@@ -152,6 +156,7 @@ pub fn read(source: &Source) -> (Cst, usize) {
         None => plain(
             Cst {
                 kind: Kind::Root,
+                roles: Default::default(),
                 span: Span { start: 0, end },
                 kids: Vec::new(),
             },
@@ -226,6 +231,7 @@ pub(crate) fn sheet(node: &mut Cst, text: &str) {
     if let Some(span) = woven(body, node.span.start) {
         node.kids.push(Cst {
             kind: Kind::Style,
+            roles: Default::default(),
             span,
             kids: Vec::new(),
         });
@@ -280,6 +286,7 @@ fn sort(token: Token, sig: &mut Vec<Token>, comments: &mut Vec<Span>) {
 fn note(span: Span) -> Cst {
     Cst {
         kind: Kind::Comment,
+        roles: Default::default(),
         span,
         kids: Vec::new(),
     }
@@ -288,6 +295,7 @@ fn note(span: Span) -> Cst {
 fn gap(token: &Token) -> Option<Cst> {
     matches!(token.kind, Slot::Loose).then(|| Cst {
         kind: Kind::Loose,
+        roles: Default::default(),
         span: Span {
             start: token.start,
             end: token.end,

@@ -14,7 +14,7 @@ pub(super) fn literal(name: &str) -> bool {
     LITERALS.contains(&name)
 }
 
-pub(super) struct Context {
+pub(super) struct Mode {
     jsx: bool,
     stack: Vec<Frame>,
 }
@@ -54,16 +54,16 @@ enum Move {
     Pop,
 }
 
-impl Context {
+impl Mode {
     pub(super) fn code() -> Self {
-        Context {
+        Mode {
             jsx: false,
             stack: Vec::new(),
         }
     }
 
     pub(super) fn hole() -> Self {
-        Context {
+        Mode {
             jsx: false,
             stack: vec![Frame::Hole(0)],
         }

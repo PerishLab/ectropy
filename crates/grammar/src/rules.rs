@@ -68,9 +68,11 @@ pub(crate) fn web(rules: &(Vec<format::Rule>, Vec<format::Rule>), source: &Sourc
 pub(crate) fn swatch(end: usize) -> Cst {
     Cst {
         kind: Kind::Root,
+        roles: Default::default(),
         span: Span { start: 0, end },
         kids: vec![Cst {
             kind: Kind::Style,
+            roles: Default::default(),
             span: Span { start: 0, end },
             kids: Vec::new(),
         }],

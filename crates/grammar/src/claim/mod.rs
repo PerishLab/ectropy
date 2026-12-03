@@ -147,6 +147,7 @@ impl<'a> Sweep<'a> {
                 let token = &self.held[at];
                 root.kids.push(Cst {
                     kind: Kind::Comment,
+                    roles: Default::default(),
                     span: Span {
                         start: token.start,
                         end: token.end,
@@ -192,6 +193,7 @@ impl<'a> Sweep<'a> {
     fn stamp(&self, root: &mut Cst, start: usize, end: usize) {
         root.kids.push(Cst {
             kind: Kind::Environment,
+            roles: Default::default(),
             span: Span { start, end },
             kids: Vec::new(),
         });

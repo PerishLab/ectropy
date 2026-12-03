@@ -114,6 +114,7 @@ impl Sweep<'_> {
     fn put(&self, root: &mut Cst, from: usize, to: usize) {
         root.kids.push(Cst {
             kind: Kind::Process,
+            roles: Default::default(),
             span: Span {
                 start: self.held[from].start,
                 end: self.held[to].end,

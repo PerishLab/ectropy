@@ -8,6 +8,7 @@ mod tuple;
 pub(crate) use name::compound;
 
 use crate::config::Config;
+use crate::lexicon::refusal;
 use crate::recovery::{COMBINATION, EMBED, REACH, SHADOW, code};
 use crate::{Finding, Node};
 use grammar::{Kind, Source};
@@ -204,6 +205,8 @@ impl<'a> Scan<'a> {
         let name = self.word(node);
         if compound(name) {
             self.mark(node.span.start, "word", name);
+        } else if let Some(note) = refusal(name, node.roles) {
+            self.mark(node.span.start, "word", &format!("{name}: {note}"));
         }
     }
 

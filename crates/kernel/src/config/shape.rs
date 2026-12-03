@@ -80,7 +80,7 @@ struct Seat {
     kind: Option<String>,
 }
 
-struct Context<'a> {
+struct Survey<'a> {
     root: &'a Path,
     sets: BTreeMap<String, Set>,
     tracked: Tracked,
@@ -97,7 +97,7 @@ struct Held {
 }
 
 pub(super) fn apply(root: &Path, rules: &Rules, file: &mut File) -> Result<(), Error> {
-    let context = Context {
+    let context = Survey {
         root,
         sets: sets(rules)?,
         tracked: Tracked::list(root),
@@ -134,7 +134,7 @@ fn suite(rules: &Rules) -> Result<Suite, Error> {
 }
 
 impl Held {
-    fn shape(&mut self, row: &Shape, context: &Context<'_>) -> Result<(), Error> {
+    fn shape(&mut self, row: &Shape, context: &Survey<'_>) -> Result<(), Error> {
         if row.when.is_empty() || !row.when.iter().all(|path| dir(&context.root.join(path))) {
             return Ok(());
         }
@@ -152,7 +152,7 @@ impl Held {
         Ok(())
     }
 
-    fn web(&mut self, row: &Web, context: &Context<'_>) -> Result<(), Error> {
+    fn web(&mut self, row: &Web, context: &Survey<'_>) -> Result<(), Error> {
         let base = context.root.join(&row.seat);
         if !dir(&base) {
             return Ok(());
@@ -176,7 +176,7 @@ impl Held {
         Ok(())
     }
 
-    fn select(&mut self, refs: &[String], context: &Context<'_>) -> Result<(), Error> {
+    fn select(&mut self, refs: &[String], context: &Survey<'_>) -> Result<(), Error> {
         let tree = Tree::new(context.root);
         for name in refs {
             let set = lookup(name, &context.sets)?;

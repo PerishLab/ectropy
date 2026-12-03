@@ -59,6 +59,7 @@ impl Sweep<'_> {
     fn embed(&self, root: &mut Cst, first: usize, last: usize) {
         root.kids.push(Cst {
             kind: Kind::Embed,
+            roles: Default::default(),
             span: Span {
                 start: self.held[first].start,
                 end: self.held[last].end,
