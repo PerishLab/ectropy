@@ -199,3 +199,66 @@ fn vocabulary() {
     assert!(stdout.contains("alpha 1"), "{stdout}");
     assert!(stdout.contains("beta 1"), "{stdout}");
 }
+
+#[test]
+fn length() {
+    let seat = Seat::new("[limit]\nfile = 2\n");
+    for (path, text) in [
+        (
+            "crates/a/src/lib.rs",
+            "#![allow(dead_code)]\nuse std::fmt;\nmod fruit;\n\n#[arg(\n    long,\n)]\n#[inline] fn one() {}\n\nfn two() {}\n",
+        ),
+        (
+            "tool.ts",
+            "import 'kit';\nexport * from 'kit';\n\n@seal\nclass Box {}\nconst value = 1;\n",
+        ),
+        (
+            "tool.py",
+            "import os\nfrom fruit import (\n    pear,\n)\n\n@seal\ndef call():\n    return 1\n",
+        ),
+    ] {
+        seat.put(path, text);
+    }
+    let output = seat.run();
+    assert!(output.status.success(), "{}", text(&output.stdout));
+    seat.put(
+        "crates/a/src/lib.rs",
+        "use std::fmt;\n\nconst TEXT: &str = r#\"\n\nuse fake::port;\n\"#;\n",
+    );
+    seat.put(
+        "tool.ts",
+        "import 'kit';\n@seal class Box {}\n// keep\nconst value = 1;\n",
+    );
+    seat.put(
+        "tool.py",
+        "import os\n@seal\ndef call():\n    return 1\n@lost\n",
+    );
+    let output = seat.run();
+    assert_eq!(output.status.code(), Some(1));
+    let stdout = text(&output.stdout);
+    for entry in [
+        "crates/a/src/lib.rs file length 4 over limit 2",
+        "tool.ts file length 3 over limit 2",
+        "tool.py file length 3 over limit 2",
+        "tool.py:5:1 coverage unparsed region",
+    ] {
+        assert!(stdout.contains(entry), "{stdout}");
+    }
+}
+
+#[test]
+fn signature() {
+    let seat = Seat::new("[limit]\nfile = 0\n");
+    for source in ["fn foo {}", "fn foo ;"] {
+        seat.put("crates/a/src/lib.rs", source);
+        let output = seat.run();
+        let stdout = text(&output.stdout);
+        let stderr = text(&output.stderr);
+        assert_eq!(output.status.code(), Some(1), "{source}: {stderr}");
+        assert!(
+            stdout.contains("crates/a/src/lib.rs:1:8 coverage unparsed region"),
+            "{source}: {stdout}"
+        );
+        assert!(stdout.contains("file length 1 over limit 0"), "{stdout}");
+    }
+}

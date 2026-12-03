@@ -1,3 +1,4 @@
+use crate::parse::syntax;
 use crate::{Cst, Kind, Source, Span, braces, hook, sheet};
 use crate::{claim, format};
 use std::sync::OnceLock;
@@ -10,27 +11,27 @@ const SVELTE: &str = include_str!("../grammars/svelte.g4");
 
 pub(crate) fn rust() -> &'static (Vec<format::Rule>, Vec<format::Rule>) {
     static CELL: OnceLock<(Vec<format::Rule>, Vec<format::Rule>)> = OnceLock::new();
-    CELL.get_or_init(|| split(format::load(RUST)))
+    CELL.get_or_init(|| split(format::load(&[RUST, syntax::RUST].concat())))
 }
 
 pub(crate) fn python() -> &'static (Vec<format::Rule>, Vec<format::Rule>) {
     static CELL: OnceLock<(Vec<format::Rule>, Vec<format::Rule>)> = OnceLock::new();
-    CELL.get_or_init(|| split(format::load(PYTHON)))
+    CELL.get_or_init(|| split(format::load(&[PYTHON, syntax::PYTHON].concat())))
 }
 
 pub(crate) fn ts() -> &'static (Vec<format::Rule>, Vec<format::Rule>) {
     static CELL: OnceLock<(Vec<format::Rule>, Vec<format::Rule>)> = OnceLock::new();
-    CELL.get_or_init(|| split(format::load(TS)))
+    CELL.get_or_init(|| split(format::load(&[TS, syntax::WEB].concat())))
 }
 
 pub(crate) fn tsx() -> &'static (Vec<format::Rule>, Vec<format::Rule>) {
     static CELL: OnceLock<(Vec<format::Rule>, Vec<format::Rule>)> = OnceLock::new();
-    CELL.get_or_init(|| split(format::load(&[TS, JSX].concat())))
+    CELL.get_or_init(|| split(format::load(&[TS, JSX, syntax::WEB].concat())))
 }
 
 pub(crate) fn svelte() -> &'static (Vec<format::Rule>, Vec<format::Rule>) {
     static CELL: OnceLock<(Vec<format::Rule>, Vec<format::Rule>)> = OnceLock::new();
-    CELL.get_or_init(|| split(format::load(&[TS, SVELTE].concat())))
+    CELL.get_or_init(|| split(format::load(&[TS, SVELTE, syntax::WEB].concat())))
 }
 
 fn split(all: Vec<format::Rule>) -> (Vec<format::Rule>, Vec<format::Rule>) {
@@ -57,11 +58,11 @@ fn upper(name: &str) -> bool {
         .unwrap_or(false)
 }
 
-pub(crate) fn web(rules: &(Vec<format::Rule>, Vec<format::Rule>), source: &Source) -> Cst {
-    let mut root = braces(source, rules);
+pub(crate) fn web(rules: &(Vec<format::Rule>, Vec<format::Rule>), source: &Source) -> (Cst, usize) {
+    let (mut root, lines) = braces(source, rules);
     dialect(&mut root, &source.text);
     claim::web(&mut root, source, rules);
-    root
+    (root, lines)
 }
 
 pub(crate) fn swatch(end: usize) -> Cst {

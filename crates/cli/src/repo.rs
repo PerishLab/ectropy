@@ -198,11 +198,11 @@ impl Repo {
         }
         findings.extend(kernel::path::word(&rel, &self.config));
         let text = self.read(path)?;
-        if let Some(hit) = kernel::path::length(&rel, text.lines().count(), &self.config) {
+        let source = grammar::Source { path: rel, text };
+        let (node, lines) = kernel::inspect(&source);
+        if let Some(hit) = kernel::path::length(&source.path, lines, &self.config) {
             findings.push(hit);
         }
-        let source = grammar::Source { path: rel, text };
-        let node = kernel::structure(&source);
         records.extend(kernel::schema::project(&source, &node));
         findings.extend(kernel::check(&source, &node, &self.config));
         Ok(())

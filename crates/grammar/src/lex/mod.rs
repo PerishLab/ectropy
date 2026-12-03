@@ -2,8 +2,10 @@ use crate::format::Rule;
 use crate::peg::matches;
 
 mod context;
+mod shield;
 
 use context::Context;
+use shield::Shield;
 
 pub struct Token {
     pub name: String,
@@ -15,6 +17,7 @@ pub struct Token {
 pub enum Slot {
     Emit,
     Comment,
+    Loose,
 }
 
 pub fn lex(rules: &[Rule], bytes: &[u8]) -> Vec<Token> {
@@ -30,6 +33,7 @@ struct Lexer<'a> {
     bytes: &'a [u8],
     tokens: Vec<Token>,
     context: Context,
+    shield: Shield,
     shut: Option<usize>,
 }
 
@@ -40,6 +44,7 @@ impl<'a> Lexer<'a> {
             bytes,
             tokens: Vec::new(),
             context,
+            shield: shield(rules),
             shut: None,
         }
     }
@@ -58,17 +63,40 @@ impl<'a> Lexer<'a> {
             return at + 1;
         }
         if let Some((name, end)) = self.context.resume(self.bytes, at) {
+            if name == "BROKEN" {
+                return self.broken(at);
+            }
             self.emit(name, Slot::Emit, at, end);
             return end;
         }
-        let open = opens(&self.tokens, self.bytes);
         let text = self.context.text();
+        if let Some((name, kind, width)) = self.protect(at, text) {
+            self.emit(name, kind, at, at + width);
+            return at + width;
+        }
+        let open = opens(&self.tokens, self.bytes);
         let Some((rule, end)) = self.longest(at, open, text) else {
             return at + 1;
         };
+        if !text && rule.name == "OTHER" && self.shield.broken(self.bytes[at]) {
+            return self.broken(at);
+        }
         if !rule.tagged("skip") {
             self.emit(&rule.name, rule.slot(), at, end);
         }
+        end
+    }
+
+    fn protect(&self, at: usize, text: bool) -> Option<(&'static str, Slot, usize)> {
+        if text {
+            return None;
+        }
+        self.shield.at(&self.bytes[at..])
+    }
+
+    fn broken(&mut self, at: usize) -> usize {
+        let end = self.bytes.len();
+        self.emit("BROKEN", Slot::Loose, at, end);
         end
     }
 
@@ -127,6 +155,16 @@ impl<'a> Lexer<'a> {
         }
         best
     }
+}
+
+fn shield(rules: &[Rule]) -> Shield {
+    if rules.iter().any(|rule| rule.name == "RAW0") {
+        return Shield::Rust;
+    }
+    if rules.iter().any(|rule| rule.name == "TRIPLE1") {
+        return Shield::Python;
+    }
+    Shield::Web
 }
 
 fn better<'a>(

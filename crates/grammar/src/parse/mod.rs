@@ -1,3 +1,9 @@
+pub(crate) mod measure;
+pub(crate) mod syntax;
+
+#[cfg(test)]
+mod tests;
+
 use crate::format::Rule;
 use crate::lex::Token;
 use crate::peg::{Pat, Quant};
@@ -98,7 +104,7 @@ impl<'b> State<'b> {
         } else {
             0
         };
-        let end = if next > 0 && next <= self.toks.len() {
+        let end = if next > at && next <= self.toks.len() {
             self.toks[next - 1].end
         } else {
             start
@@ -132,10 +138,21 @@ impl<'b> State<'b> {
     }
 
     fn refer(&self, name: &str, at: usize) -> Option<(usize, Vec<Cst>)> {
+        if name == "BREAK" {
+            return self.breaks(at).then(|| (at, Vec::new()));
+        }
         match self.index.get(name) {
             Some(idx) => self.rule(*idx, at),
             None => self.term(name, at),
         }
+    }
+
+    fn breaks(&self, at: usize) -> bool {
+        let Some(token) = self.toks.get(at) else {
+            return true;
+        };
+        let end = at.checked_sub(1).map_or(0, |prior| self.toks[prior].end);
+        self.src[end..token.start].contains(&b'\n')
     }
 
     fn term(&self, name: &str, at: usize) -> Option<(usize, Vec<Cst>)> {
@@ -216,6 +233,7 @@ impl<'b> State<'b> {
 
 fn kind(r: &Rule) -> Option<Kind> {
     match r.tag.as_deref() {
+        Some("header") => Some(Kind::Header),
         Some("scope") => Some(Kind::Scope),
         Some("item") => Some(Kind::Item),
         Some("literal") => Some(Kind::Literal),

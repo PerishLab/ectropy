@@ -52,7 +52,7 @@ pub const LAWS: &[Law] = &[
     },
     Law {
         name: "file",
-        note: "a source file longer than the file limit",
+        note: "a source file exceeding the structural line limit, skipping blanks outside multiline literals and lines containing only module wiring or metadata",
         exempt: true,
     },
     Law {
