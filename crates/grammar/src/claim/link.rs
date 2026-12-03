@@ -32,6 +32,7 @@ impl Sweep<'_> {
         }
         root.kids.push(Cst {
             kind: Kind::Link,
+            roles: Default::default(),
             span: Span {
                 start: token.start + 1,
                 end: token.end - 1,

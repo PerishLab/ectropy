@@ -50,6 +50,7 @@ impl Sweep<'_> {
     fn lock(&self, root: &mut Cst, from: usize, to: usize) {
         root.kids.push(Cst {
             kind: Kind::Lock,
+            roles: Default::default(),
             span: Span {
                 start: self.held[from].start,
                 end: self.held[to].end,

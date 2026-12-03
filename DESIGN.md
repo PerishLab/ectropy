@@ -70,6 +70,46 @@ existing separator and case checks for mixed spellings and accepts `idx` as a
 standalone name. The word scanner applies the same lexical predicate to path
 atoms and owned declarations.
 
+### Word refusal by role
+
+The same built-in matrix drives the scan and `kernel::lexicon::refused(word)`.
+The query answers whether the spelling is reserved by any refusal role. Root
+vocabulary validation can use it even when that spelling is legitimate in
+another role. The scan joins the mask with the roles the grammar projects on
+an owned name. A bare TypeScript re-export keeps its existing spelling check.
+An explicit export alias supplies an owned name for the role check. A role
+finding reports the identifier and the reason at its byte span. A path finding
+names the offending atom in the scanned path.
+
+The reference is [Simplex `b48295a`](https://github.com/PerishLab/simplex/tree/b48295a814fa27d20927d23af092b7f3432343ed/lemmas/compiler/front/words),
+specifically `masks.sx`, `sense.sx`, `audit.sx`, and the
+[vocabulary role corpus](https://github.com/PerishLab/simplex/tree/b48295a814fa27d20927d23af092b7f3432343ed/tools/corpus/vocabulary/role).
+The corpus refuses a helper, `Pair`, published `tok` and `op`, a mutating
+`valid`, a Boolean `count`, and a raw integer array named `data`. It accepts
+a value-returning `data` function. Ectropy uses the same examples and adapts
+their evidence to its readers.
+
+| Role | Refusal and domain boundary |
+| --- | --- |
+| Path and module | Drawer names such as `common`, `types`, and `context`, scratch abbreviations such as `temp`, and prepositions such as `from`. The ordinary `src` path atom remains available for ecosystem layout. Rust projects both inline and file-backed module declarations. |
+| Owned declaration | Placeholder and carrier names such as `todo`, `misc`, `helper`, `manager`, `handler`, and `processor` refuse in every owned role. `legacy` is a drawer on paths and types. A configuration variant can still distinguish a legacy source. |
+| Nominal and interface | Rust structs, enums, unions, aliases and traits, TypeScript aliases, interfaces and classes, JavaScript classes, and Python classes project their declared kind. `Pair`, `Triple`, and `Quad` refuse on nominals, including aliases, while a Rust enum variant can still name a domain case. `Args` and `Params` refuse as generic carrier names. Pure mutation verbs such as `unlink` refuse on nominals and can name routines. |
+| Exposed | Scratch names such as `tok`, `op`, and `idx` refuse on explicit Rust `pub` declarations, public fields, trait members and enum variants, and on direct TypeScript/JavaScript exports, renamed export ports and public class members. Rust restricted visibility keeps scratch names local to that boundary. Python projects no exposure from spelling, importability or `__all__`. |
+| Field | `first`, `second`, and `third` obscure the identity of a declared data field in Rust, a TypeScript type or interface property, a TypeScript/JavaScript class property, or an annotated Python class field. An ordinal can still name a routine or a local binding. |
+| Flag | A directly spelled Rust `bool`, TS `boolean`, or Python `bool` annotation or routine return gives quantitative or categorical names such as `count`, `mode`, and `state` a flag role. Use a predicate such as `ready`. Keep counts numeric and state in its domain type. |
+| Raw array | Rust fixed arrays of `usize` and `u64`, shared `&[usize]`, and mutable references to those fixed arrays or slices project their raw element role. Names such as `data`, `context`, and `state` obscure the element's meaning here. TS/JS numbers and Python containers supply no equivalent raw integer evidence. |
+| Mutating command | A Rust function with a direct mutable reference seat or mutable self and an omitted or unit return refuses pure state adjectives such as `valid`. A read-only query or a function returning a value can use that predicate. TS/JS and Python supply no corresponding mutable-reference syntax. |
+
+`State`, `Input`, `Output`, and `Progress` remain available as meaningful
+domain types. Established noun/verb homographs such as `span`, `lock`,
+`slice`, `frame`, `seal`, `step`, and `store` remain available. A role
+finding on a generic carrier cannot establish that a record is used once.
+Simplex's `bucket` role, compiler corpus exemptions, export rules, and its
+extra parameter-name checks have no equivalent in this projection. Parameter
+names remain outside Ectropy's `word` evidence, including in foreign or
+overridden signatures. The grammar uses explicit syntax and leaves alias,
+type and usage resolution to the target toolchain.
+
 ### Structural laws
 
 Deep blocks and deep paths are the same signal at different scales: one unit is
@@ -139,7 +179,8 @@ The core kinds express roles, not target syntax:
 - `root`, `scope`, `item`, and `literal` distinguish the source, real nesting,
   declarations, and value forms. Literal braces do not inflate scope depth.
 - `comment`, `word`, and `test` expose explanation, names, and test markers to
-  their respective laws.
+  their respective laws. Owned `word` nodes also carry the roles proven by
+  their declaration. The vocabulary projection still counts the same spans.
 - `probe`, `decision`, and `atom` represent adjacent literal dispatch and one
   connected Boolean combination without exporting a language expression tree.
 - `receiver` and `param` expose function responsibility. Shared receivers

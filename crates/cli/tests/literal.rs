@@ -256,7 +256,7 @@ fn coverage() {
 fn signatures() {
     for text in [
         "export interface Api { walkTree(): Base | { extra: number } }\n",
-        "export type Api = { walkTree(): { first: number } & { second: number }, readTree(): void };\n",
+        "export type Api = { walkTree(): { start: number } & { end: number }, readTree(): void };\n",
         "export function host(api: { walkTree(): Base | { extra: number } }): void {}\n",
     ] {
         assert_eq!(count(grammar::Kind::Item, text), 1, "{text}");
@@ -265,14 +265,14 @@ fn signatures() {
 
 const KINDS: &str = "number\nShape | null\ninput is number
 { run: () => number }
-{ first: number } | null
-| { first: number } | null
-Base & { second: number }
-Map<string, { first: number }>
-Promise<{ first: number }>
+{ start: number } | null
+| { start: number } | null
+Base & { end: number }
+Map<string, { start: number }>
+Promise<{ start: number }>
 readonly string[]
-{ first: number }[]
-() => { first: number }";
+{ start: number }[]
+() => { start: number }";
 
 #[test]
 fn returns() {

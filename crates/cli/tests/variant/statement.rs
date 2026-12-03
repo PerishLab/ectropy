@@ -1,6 +1,6 @@
 use super::{Marks, agree, over, read};
 
-mod bare;
+mod limb;
 mod probe;
 
 const ARROWS: [&str; 9] = [

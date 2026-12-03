@@ -25,11 +25,13 @@ overrode : ( !overMark decorator )* overMark decorator* bareFn ;
 overMark : '@' ( 'typing' '.' )? 'override' NEWLINE ;
 decorator : '@' rest NEWLINE ;
 
-fnItem : 'async'? 'def' name fparams returns? ':' suite -> item ;
+fnItem : 'async'? 'def' callable fparams returns? ':' suite -> item ;
 bareFn : 'async'? 'def' IDENT fparams returns? ':' suite -> item ;
-classItem : 'class' name pgroup? ':' body -> item ;
+classItem : 'class' nominal pgroup? ':' body -> item ;
 body : NEWLINE INDENT classStmt+ DEDENT / rest NEWLINE ;
-classStmt : overrode / stmt ;
+classStmt : overrode / classField / stmt ;
+classField : property ':' rest NEWLINE -> item ;
+property : binding -> property ;
 returns : '-' '>' header ;
 
 fparams : LPAREN RPAREN / LPAREN seat tails RPAREN / LPAREN marker ( ',' entry )* ','? RPAREN ;
@@ -73,7 +75,7 @@ port : path ( 'as' name )? ;
 path : IDENT ( '.' IDENT )* ;
 
 assignItem : target assign rest NEWLINE -> item ;
-target : name / targetGroup ;
+target : binding / targetGroup ;
 targetGroup : LPAREN targets RPAREN / LBRACK targets RBRACK / targets ;
 targets : IDENT ( ',' IDENT )+ ','? ;
 assign : '=' / ':' / '+' '=' / '-' '=' / '*' '=' / '/' '=' / '|' '=' / '&' '=' / '^' '=' / '%' '=' ;
@@ -83,6 +85,11 @@ flow : 'return' / 'raise' / 'yield' / 'assert' / 'del' / 'pass' / 'break' / 'con
 plainItem : !'async' !'def' !'class' !'if' !'elif' !'else' !'while' !'for' !'with' !'try' !'except' !'finally' !'match' !'case' !'@' rest NEWLINE -> item ;
 
 name : IDENT -> word ;
+nominal : IDENT -> nominal ;
+binding : flag / name ;
+flag : IDENT !!( ':' 'bool' ( '=' / NEWLINE ) ) -> flag ;
+callable : predicate / name ;
+predicate : IDENT !!( fparams '-' '>' 'bool' ':' ) -> flag ;
 header : headerAtom* ;
 headerAtom : pgroup / bgroup / dgroup / !':' scalar ;
 rest : part+ ;

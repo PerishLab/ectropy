@@ -1,7 +1,9 @@
 use crate::Finding;
 use crate::config::Config;
+use crate::lexicon::refusal;
 use crate::recovery::{FANOUT, code};
 use crate::scan::compound;
+use grammar::{Role, Roles};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub fn depth(path: &str, config: &Config) -> Option<Finding> {
@@ -28,8 +30,7 @@ pub fn word(path: &str, config: &Config) -> Vec<Finding> {
         .iter()
         .enumerate()
         .flat_map(|(index, part)| atoms(part, index + 1 == parts.len()))
-        .filter(|name| compound(&flat(name)))
-        .map(|name| Finding::word(path, name))
+        .filter_map(|name| named(name, path))
         .collect()
 }
 
@@ -45,8 +46,15 @@ pub fn source(extension: &str) -> bool {
     grammar::Reader::named(extension).is_some()
 }
 
-fn flat(name: &str) -> String {
-    name.replace('-', "_")
+fn named(name: &str, path: &str) -> Option<Finding> {
+    let flat = name.replace('-', "_");
+    if compound(&flat) {
+        return Some(Finding::word(path, name));
+    }
+    let mut roles = Roles::default();
+    roles.add(Role::Path);
+    let note = refusal(&flat, roles)?;
+    Some(Finding::word(path, &format!("{name}: {note}")))
 }
 
 pub fn length(path: &str, lines: usize, config: &Config) -> Option<Finding> {

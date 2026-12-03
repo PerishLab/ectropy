@@ -29,7 +29,7 @@ struct Term {
 }
 
 #[derive(Clone, Copy)]
-struct Op {
+struct Operator {
     at: usize,
     width: usize,
 }
@@ -208,7 +208,7 @@ impl<'a> Parse<'a> {
         (end + 1 == to).then_some((at, end))
     }
 
-    fn ops(&self, from: usize, to: usize) -> Vec<Op> {
+    fn ops(&self, from: usize, to: usize) -> Vec<Operator> {
         let mut found = Vec::new();
         let mut at = from;
         while at + 1 < to {
@@ -217,14 +217,14 @@ impl<'a> Parse<'a> {
                 continue;
             }
             if self.double(at, "&") || self.double(at, "|") {
-                found.push(Op { at, width: 2 });
+                found.push(Operator { at, width: 2 });
                 at += 2;
                 continue;
             }
             if Reader::of(&self.source.path) == Some(Reader::Python)
                 && matches!(self.glyph(at), "and" | "or")
             {
-                found.push(Op { at, width: 1 });
+                found.push(Operator { at, width: 1 });
             }
             at += 1;
         }
@@ -242,7 +242,7 @@ impl<'a> Parse<'a> {
     }
 }
 
-fn valid(from: usize, to: usize, ops: &[Op]) -> bool {
+fn valid(from: usize, to: usize, ops: &[Operator]) -> bool {
     let mut start = from;
     for op in ops {
         if start >= op.at {
@@ -267,12 +267,14 @@ fn collect(node: &Cst, scopes: &mut Vec<usize>, marks: &mut Vec<(usize, usize)>)
 fn node(model: Model) -> Cst {
     Cst {
         kind: Kind::Decision,
+        roles: Default::default(),
         span: model.span,
         kids: model
             .atoms
             .into_iter()
             .map(|span| Cst {
                 kind: Kind::Atom,
+                roles: Default::default(),
                 span,
                 kids: Vec::new(),
             })

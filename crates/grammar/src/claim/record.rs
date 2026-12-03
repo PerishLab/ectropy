@@ -53,6 +53,7 @@ impl Read<'_> {
         kids.extend(fields.into_iter().map(|at| self.node(Kind::Field, at)));
         Cst {
             kind: Kind::Record,
+            roles: Default::default(),
             span: Span {
                 start: self.held[start].start,
                 end: self.held[close].end,
@@ -64,6 +65,7 @@ impl Read<'_> {
     fn node(&self, kind: Kind, at: usize) -> Cst {
         Cst {
             kind,
+            roles: Default::default(),
             span: Span {
                 start: self.held[at].start,
                 end: self.held[at].end,

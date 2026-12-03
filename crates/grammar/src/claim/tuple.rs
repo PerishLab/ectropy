@@ -165,11 +165,13 @@ impl<'a> Read<'a> {
     fn emit(&mut self, span: Span, parts: Vec<Span>) {
         self.found.push(Cst {
             kind: Kind::Tuple,
+            roles: Default::default(),
             span,
             kids: parts
                 .into_iter()
                 .map(|span| Cst {
                     kind: Kind::Position,
+                    roles: Default::default(),
                     span,
                     kids: Vec::new(),
                 })

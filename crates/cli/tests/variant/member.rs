@@ -128,7 +128,7 @@ fn signatures() {
         &walk,
     );
     let both = words(&["readTree", "walkTree"]);
-    let text = "export type Api = { walkTree(): { first: number } & { second: number }, readTree(): void };\n";
+    let text = "export type Api = { walkTree(): { start: number } & { end: number }, readTree(): void };\n";
     agree(text, &both);
 }
 
@@ -144,7 +144,7 @@ fn ambient() {
     agree(module, &words(&["fooBar", "getValue"]));
     let exported = "declare module \"ext\" {\n  export interface ExternalApi {\n    readonly ok: number;\n    readonly fooBar: string;\n  }\n}\n";
     agree(exported, &words(&["fooBar"]));
-    let top = "export interface TopLevel {\n  readonly ok: number;\n}\n";
+    let top = "export interface TopLevel {\n  readonly code: number;\n}\n";
     assert_eq!(read("types.d.ts", top), words(&["TopLevel"]));
     assert_eq!(
         read("types.d.ts", "interface TopLevel { ok: number }\n"),

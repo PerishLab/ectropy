@@ -8,10 +8,11 @@ pub mod schema;
 mod shadow;
 
 use config::Config;
-use grammar::{Cst, Kind, Source, Span};
+use grammar::{Cst, Kind, Roles, Source, Span};
 
 pub struct Node {
     pub kind: Kind,
+    pub roles: Roles,
     pub depth: usize,
     pub span: Span,
     pub kids: Vec<Node>,
@@ -91,6 +92,7 @@ fn lift(cst: &Cst, scopes: usize, markups: usize) -> Node {
     let layers = markups + usize::from(cst.kind == Kind::Markup);
     Node {
         kind: cst.kind,
+        roles: cst.roles,
         depth: axis(cst.kind, blocks, layers),
         span: Span {
             start: cst.span.start,

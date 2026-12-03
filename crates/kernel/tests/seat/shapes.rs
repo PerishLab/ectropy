@@ -109,7 +109,7 @@ fn support() {
 }
 
 #[test]
-fn helper() {
+fn executable() {
     let text = "#[test]\nfn probe() {\n    plumb::testing::executable(&path, \"#!/bin/sh\\n\");\n    fs::write(&data, bytes).unwrap();\n}\n";
     assert!(
         !laws(text).contains(&"exec".to_string()),
