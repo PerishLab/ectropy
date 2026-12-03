@@ -113,7 +113,7 @@ impl Context {
                 _ => pos += 1,
             }
         }
-        None
+        Some(("BROKEN", bytes.len()))
     }
 
     pub(super) fn step(&mut self, name: &str, glyph: &str, open: bool) {

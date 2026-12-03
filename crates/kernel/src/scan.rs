@@ -190,9 +190,11 @@ impl<'a> Scan<'a> {
     }
 
     fn noise(&self, node: &Node) -> bool {
-        self.word(node)
-            .chars()
-            .all(|glyph| glyph.is_whitespace() || matches!(glyph, ';' | ','))
+        let word = self.word(node);
+        !word.is_empty()
+            && word
+                .chars()
+                .all(|glyph| glyph.is_whitespace() || matches!(glyph, ';' | ','))
     }
 
     fn single(&mut self, node: &Node) {

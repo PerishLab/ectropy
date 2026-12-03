@@ -80,6 +80,11 @@ pub fn structure(source: &Source) -> Node {
     lift(&grammar::parse(source), 0, 0)
 }
 
+pub fn inspect(source: &Source) -> (Node, usize) {
+    let (cst, lines) = grammar::read(source);
+    (lift(&cst, 0, 0), lines)
+}
+
 fn lift(cst: &Cst, scopes: usize, markups: usize) -> Node {
     let blocks = scopes + usize::from(cst.kind == Kind::Scope);
     let layers = markups + usize::from(cst.kind == Kind::Markup);

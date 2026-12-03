@@ -239,7 +239,7 @@ fn exempt() {
     assert_eq!(output.status.code(), Some(1), "{}", text(&output.stderr));
     let stdout = text(&output.stdout);
     assert!(
-        stdout.contains("lib/tool.py file length 5 over limit 2"),
+        stdout.contains("lib/tool.py file length 4 over limit 2"),
         "{stdout}"
     );
     assert!(!stdout.contains("coverage"), "{stdout}");

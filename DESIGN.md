@@ -41,6 +41,13 @@ carrying more than one idea. Markup has its own depth axis because wrapper
 composition is independent of code scope. Excessive directory width signals an
 unnamed grouping. Oversized files are moved, not squeezed.
 
+The `file` law counts physical lines carrying structure. It skips blank lines
+outside multiline literals and lines occupied only by parsed module wiring
+(Rust `use` and bodyless `mod`, Python imports, and web script imports and
+re-exports from another module) or metadata (Rust attributes and Python and
+TypeScript decorators). A line shared with code, a comment, or nonblank unparsed
+text still counts. Multiline literal contents count even on blank lines.
+
 Comments are explanation that failed to become structure. They are denied by
 default so pressure moves into names, types, tests, vocabulary, or an admitted
 document. Migration follows the target paradigm rather than preserving source

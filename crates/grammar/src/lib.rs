@@ -18,6 +18,7 @@ pub struct Source {
 #[derive(Clone, Copy, PartialEq)]
 pub enum Kind {
     Root,
+    Header,
     Scope,
     Item,
     Literal,
@@ -53,6 +54,7 @@ impl std::fmt::Display for Kind {
 fn name(kind: Kind) -> &'static str {
     match kind {
         Kind::Root => "root",
+        Kind::Header => "header",
         Kind::Scope => "scope",
         Kind::Item => "item",
         Kind::Literal => "literal",
@@ -134,28 +136,68 @@ pub struct Cst {
 }
 
 pub fn parse(source: &Source) -> Cst {
+    read(source).0
+}
+
+pub fn read(source: &Source) -> (Cst, usize) {
     let end = source.text.len();
     match Reader::of(&source.path) {
-        Some(Reader::Markdown) => markdown::parse(source),
-        Some(Reader::Rust) => {
-            let mut root = braces(source, rules::rust());
-            claim::rust(&mut root, source);
-            root
-        }
-        Some(Reader::Python) => {
-            let mut root = indented(source, rules::python());
-            claim::python(&mut root, source);
-            root
-        }
+        Some(Reader::Rust) => source.rust(),
+        Some(Reader::Python) => source.python(),
         Some(Reader::Ts) => rules::web(rules::ts(), source),
         Some(Reader::Tsx) => rules::web(rules::tsx(), source),
         Some(Reader::Svelte) => rules::web(rules::svelte(), source),
-        Some(Reader::Style) => rules::swatch(end),
-        None => Cst {
-            kind: Kind::Root,
-            span: Span { start: 0, end },
-            kids: Vec::new(),
-        },
+        Some(Reader::Markdown) => plain(markdown::parse(source), source),
+        Some(Reader::Style) => plain(rules::swatch(end), source),
+        None => plain(
+            Cst {
+                kind: Kind::Root,
+                span: Span { start: 0, end },
+                kids: Vec::new(),
+            },
+            source,
+        ),
+    }
+}
+
+fn plain(root: Cst, source: &Source) -> (Cst, usize) {
+    let lines = source
+        .text
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .count();
+    (root, lines)
+}
+
+impl Source {
+    fn rust(&self) -> (Cst, usize) {
+        let (mut root, lines) = braces(self, rules::rust());
+        claim::rust(&mut root, self);
+        (root, lines)
+    }
+
+    fn python(&self) -> (Cst, usize) {
+        let (lexers, parsers) = rules::python();
+        let bytes = self.text.as_bytes();
+        let (sig, comments) = sift(lex::lex(lexers, bytes));
+        let sig = layout::apply(sig, bytes);
+        let (mut root, lines) = self.measured(parsers, &sig, comments);
+        claim::python(&mut root, self);
+        (root, lines)
+    }
+
+    fn measured(
+        &self,
+        rules: &[format::Rule],
+        tokens: &[Token],
+        comments: Vec<Span>,
+    ) -> (Cst, usize) {
+        let bytes = self.text.as_bytes();
+        let mut root = parse::run(rules, tokens, bytes, bytes.len());
+        let lines = parse::measure::run(&mut root, &self.text, tokens, &comments);
+        root.kids.extend(comments.into_iter().map(note));
+        root.kids.extend(tokens.iter().filter_map(gap));
+        (root, lines)
     }
 }
 
@@ -207,26 +249,12 @@ fn styled(inner: &str) -> bool {
     Reader::of(inner) == Some(Reader::Style)
 }
 
-pub(crate) fn braces(source: &Source, rules: &(Vec<format::Rule>, Vec<format::Rule>)) -> Cst {
-    let bytes = source.text.as_bytes();
-    let (sig, comments) = sift(lex::web(rules, bytes));
-    let mut root = parse::run(&rules.1, &sig, bytes, source.text.len());
-    for span in comments {
-        root.kids.push(note(span));
-    }
-    root
-}
-
-fn indented(source: &Source, rules: &(Vec<format::Rule>, Vec<format::Rule>)) -> Cst {
-    let bytes = source.text.as_bytes();
-    let (lexers, parsers) = rules;
-    let (sig, comments) = sift(lex::lex(lexers, bytes));
-    let sig = layout::apply(sig, bytes);
-    let mut root = parse::run(parsers, &sig, bytes, source.text.len());
-    for span in comments {
-        root.kids.push(note(span));
-    }
-    root
+pub(crate) fn braces(
+    source: &Source,
+    rules: &(Vec<format::Rule>, Vec<format::Rule>),
+) -> (Cst, usize) {
+    let (sig, comments) = sift(lex::web(rules, source.text.as_bytes()));
+    source.measured(&rules.1, &sig, comments)
 }
 
 fn sift(tokens: Vec<Token>) -> (Vec<Token>, Vec<Span>) {
@@ -255,4 +283,15 @@ fn note(span: Span) -> Cst {
         span,
         kids: Vec::new(),
     }
+}
+
+fn gap(token: &Token) -> Option<Cst> {
+    matches!(token.kind, Slot::Loose).then(|| Cst {
+        kind: Kind::Loose,
+        span: Span {
+            start: token.start,
+            end: token.end,
+        },
+        kids: Vec::new(),
+    })
 }
