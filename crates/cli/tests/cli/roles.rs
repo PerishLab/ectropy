@@ -49,6 +49,18 @@ fn drawers() {
 }
 
 #[test]
+fn atoms() {
+    scan(
+        "delivery/knowledge.rs",
+        "pub fn append() {}\npub struct Pack { pub cargo: u8, pub formation: u16, pub huffman: u8 }\n",
+        &[],
+    );
+    scan("formation/cargo.rs", "fn delivery() {}\n", &[]);
+    scan("huffman/append.rs", "fn knowledge() {}\n", &[]);
+    scan("lifecycle/namespace.rs", "fn timeout() {}\n", &[]);
+}
+
+#[test]
 fn rust() {
     scan(
         "atlas.rs",

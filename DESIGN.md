@@ -46,8 +46,15 @@ lowercase suffix. The built-in lookup includes Simplex's suffix rules and a
 small supplement for protocol tokens, language names, and technical vocabulary
 such as `json`, `websocket`, `typescript`, `markdown`, and `config`. Conventional
 headwords missing from the shards, such as `finding` and `threshold`, keep
-their lexical identity. Simplex's additional programming stems, such as `dir`,
-`len`, and `idx`, contribute to splits.
+their lexical identity. The beta audit found other examples such as
+`delivery`, `knowledge`, and `append`. Closed technical names can have their
+own meaning even when their pieces are words, as with Git's `worktree` and the
+`GOAWAY` frame. The same atoms apply to owned names and paths and can be pieces
+of longer splits. Simplex's additional programming stems, such as `dir`,
+`len`, and `idx`, also contribute to splits.
+[Beta audit](https://github.com/PerishLab/ectropy/issues/308) ·
+[git-worktree](https://git-scm.com/docs/git-worktree) ·
+[HTTP/2 GOAWAY](https://www.rfc-editor.org/rfc/rfc9113.html#section-6.8).
 
 After the separator and case checks, a 5 to 32 byte ASCII lowercase spelling
 is checked as a complete atom. A recognized atom such as `metadata` passes
