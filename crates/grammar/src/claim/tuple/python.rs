@@ -13,7 +13,7 @@ impl Read<'_> {
 
     fn line(&mut self, from: usize, to: usize) {
         let from = self.layout(from, to);
-        if from >= to || !self.linekind(from, to) {
+        if from >= to || !self.carries(from, to) {
             return;
         }
         if self.glyph(from) == "for" {
@@ -98,7 +98,7 @@ impl Read<'_> {
         from
     }
 
-    fn linekind(&self, from: usize, to: usize) -> bool {
+    fn carries(&self, from: usize, to: usize) -> bool {
         if matches!(self.glyph(from), "return" | "yield") {
             return true;
         }

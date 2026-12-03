@@ -1,5 +1,6 @@
 pub mod config;
 pub mod law;
+pub mod lexicon;
 pub mod path;
 pub mod recovery;
 mod scan;

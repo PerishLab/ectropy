@@ -45,9 +45,9 @@ fn version() -> &'static str {
     plumb::version!("ECTROPY")
 }
 
-mod cookbook;
 mod depot;
 mod law;
+mod recipe;
 mod repo;
 mod report;
 mod rig;
@@ -152,7 +152,7 @@ fn execute(cli: Cli) -> Result<i32, Error> {
     let mut out = BufWriter::new(stdout.lock());
     match command {
         Some(Command::Cookbook { code, json }) => {
-            let text = cookbook::render(code.as_deref(), json).map_err(Error::note)?;
+            let text = recipe::render(code.as_deref(), json).map_err(Error::note)?;
             out.write_all(text.as_bytes())?;
         }
         Some(Command::Law { name }) => {

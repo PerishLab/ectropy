@@ -148,6 +148,82 @@ fn whole() {
 }
 
 #[test]
+fn atoms() {
+    let seat = Seat::new("");
+    seat.put(
+        "crates/a/src/typescript.rs",
+        "fn metadata() {}\nfn distances() {}\nfn websocket() {}\nfn idx() {}\nfn zzqzx() {}\nfn onat() {}\nfn atongo() {}\nfn file2name() {}\n",
+    );
+    let output = seat.run();
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(text(&output.stdout), "clean\n");
+}
+
+#[test]
+fn fused() {
+    let seat = Seat::new("");
+    let edge = format!("{}on", "cat".repeat(10));
+    let over = "cat".repeat(11);
+    seat.put(
+        "src/keyfile/username.rs",
+        &format!("fn oncat() {{}}\nfn pathcable() {{}}\nfn {edge}() {{}}\nfn {over}() {{}}\n"),
+    );
+    seat.put(
+        "tools/view.ts",
+        "export const incode = 1;\nexport const jsonpath = 2;\n",
+    );
+    seat.put(
+        "tools/view.py",
+        "def filldistancesstep():\n    return 1\n\ndef toolchain():\n    return 2\n\nfilename = 3\nfilepath = 4\n",
+    );
+    let output = seat.run();
+    let stdout = text(&output.stdout);
+    assert_eq!(output.status.code(), Some(1), "{stdout}");
+    for hit in [
+        "username.rs word keyfile",
+        "username.rs word username",
+        "username.rs:1:4 word oncat",
+        "username.rs:2:4 word pathcable",
+        &format!("username.rs:3:4 word {edge}"),
+        "view.py:1:5 word filldistancesstep",
+        "view.py:4:5 word toolchain",
+        "view.py:7:1 word filename",
+        "view.py:8:1 word filepath",
+        "view.ts:1:14 word incode",
+        "view.ts:2:14 word jsonpath",
+        "by law: word=11\n",
+    ] {
+        assert!(stdout.contains(hit), "{stdout}");
+    }
+    assert!(!stdout.contains(&over), "{stdout}");
+}
+
+#[test]
+fn contracts() {
+    let seat = Seat::new("");
+    seat.put(
+        "crates/a/src/lib.rs",
+        "use host::filename;\nimpl Contract for Client { fn username(&self) {} }\nunsafe extern \"C\" { fn filepath(); }\n",
+    );
+    seat.put(
+        "tools/view.ts",
+        "import { filename } from 'host';\nconst config = { 'hascode'() {} };\n",
+    );
+    assert_eq!(text(&seat.run().stdout), "clean\n");
+
+    seat.put(
+        "crates/a/src/lib.rs",
+        "use host::filename as keyfile;\nimpl Contract for Client { fn username(&self) { let hascode = 1; } }\n",
+    );
+    let output = seat.run();
+    let stdout = text(&output.stdout);
+    assert_eq!(output.status.code(), Some(1), "{stdout}");
+    assert!(stdout.contains("word keyfile"), "{stdout}");
+    assert!(stdout.contains("word hascode"), "{stdout}");
+    assert!(stdout.contains("by law: word=2\n"), "{stdout}");
+}
+
+#[test]
 fn boundary() {
     let seat = Seat::new(
         "[scan]\ninclude = [\"crates/**/*.rs\"]\n[[boundary]]\npaths = [\"crates/**\"]\nallow = [\"coverage\"]\nnote = \"probe\"\n",

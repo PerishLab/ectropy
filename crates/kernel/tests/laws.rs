@@ -116,7 +116,7 @@ fn generic() {
 }
 
 #[test]
-fn typeonly() {
+fn reexports() {
     let found = scan(
         "t.ts",
         "export { type Shape, read };\nexport { type Fault, type Infer, kind };",

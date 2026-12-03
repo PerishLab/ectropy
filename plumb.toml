@@ -40,7 +40,8 @@ skill = true
 
 [[ectropy.grant]]
 paths = [
-    "crates/cli/src/cookbook.rs",
+    "crates/cli/src/recipe.rs",
     "crates/grammar/src/rules.rs",
+    "crates/kernel/src/lexicon.rs",
 ]
 syntax = "embed"
