@@ -3,6 +3,9 @@
 ## Trigger
 
 The `word` law fires on a compound declared name or path atom.
+Lowercase joins such as `filename`, `keyfile`, and `hascode` fire when known
+atoms account for the full spelling. A known whole atom such as `metadata`
+or `websocket` passes.
 
 ## Solution
 

@@ -36,6 +36,42 @@ inside those surfaces that declares new repository-owned names — such as local
 `let` bindings and nested declarations inside a trait `impl` method body —
 remains repository-owned and stays checked by `word`.
 
+### Built-in word lexicon
+
+The kernel indexes 9,314 sorted atoms decoded from the four front-coded
+lexicon shards at [Simplex `b48295a`](https://github.com/PerishLab/simplex/tree/b48295a814fa27d20927d23af092b7f3432343ed/lemmas/compiler/front/words/shards).
+Each chunk starts with an empty previous word. Each prefix byte gives the
+number of bytes to keep from that word as `byte - '0'`, followed by the new
+lowercase suffix. The built-in lookup includes Simplex's suffix rules and a
+small supplement for protocol tokens, language names, and technical vocabulary
+such as `json`, `websocket`, `typescript`, `markdown`, and `config`. Conventional
+headwords missing from the shards, such as `finding` and `threshold`, keep
+their lexical identity. Simplex's additional programming stems, such as `dir`,
+`len`, and `idx`, contribute to splits.
+
+After the separator and case checks, a 5 to 32 byte ASCII lowercase spelling
+is checked as a complete atom. A recognized atom such as `metadata` passes
+even when its spelling can be split. Otherwise `word` fires if any complete
+split has at least two atoms of at least two bytes each and at least one atom
+of at least three bytes. A reachable split containing a longer atom takes
+precedence over a route through two-byte pieces alone. `oncat` qualifies at
+five bytes. `incode` qualifies via either `in` + `code` or `inc` + `ode`.
+`atongo` has only the two-byte pieces `at` + `on` + `go` and passes. The
+lowercase check ends at 32 bytes. Unknown names without a qualifying split
+pass the lexical check.
+
+Simplex's `compound.sx`, `fused.sx`, and `joined.sx` corpus cases supply
+`filename`, `filepath`, `username`, `toolchain`, and `filldistancesstep`. The
+last uses the plural `distances`. Ectropy reports all of them through `word`
+on paths or owned declarations. Simplex normalizes spelling before its
+lexicon check and separately refuses unknown vocabulary, as illustrated by
+the `idx` case in `short.sx` and `tools/harness/limits.sx`. Ectropy uses the
+existing separator and case checks for mixed spellings and accepts `idx` as a
+standalone name. The word scanner applies the same lexical predicate to path
+atoms and owned declarations.
+
+### Structural laws
+
 Deep blocks and deep paths are the same signal at different scales: one unit is
 carrying more than one idea. Markup has its own depth axis because wrapper
 composition is independent of code scope. Excessive directory width signals an

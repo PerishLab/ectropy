@@ -40,8 +40,8 @@ fn floating() {
     assert!(cached.is_file());
 
     drop(server);
-    let offline = invoke(&env, &[root.path().to_str().expect("path")]);
-    assert_eq!(offline.status.code(), Some(2));
+    let refused = invoke(&env, &[root.path().to_str().expect("path")]);
+    assert_eq!(refused.status.code(), Some(2));
 
     let (listener, bad) = Mock::open();
     let mut broken = BTreeMap::new();
@@ -245,18 +245,18 @@ fn exempt() {
     assert!(!stdout.contains("coverage"), "{stdout}");
 
     let unreachable = dead();
-    let offline = Env {
+    let disconnected = Env {
         home: home.path(),
         source: Some(&unreachable),
         config: None,
         mark: None,
     };
-    let refused = invoke(&offline, &[arg]);
+    let refused = invoke(&disconnected, &[arg]);
     assert_eq!(refused.status.code(), Some(2));
 }
 
 #[test]
-fn offline() {
+fn local() {
     let home = tempfile::tempdir().expect("home");
     let unreachable = dead();
     let env = Env {

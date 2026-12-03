@@ -30,7 +30,7 @@ fn annotation(read: &Read, open: usize) -> bool {
         at -= 1;
         match read.glyph(at) {
             "const" | "function" | "interface" | "let" | "type" | "var" => return true,
-            "{" => return typebrace(read, at),
+            "{" => return declared(read, at),
             ";" | "}" => return false,
             _ => {}
         }
@@ -38,7 +38,7 @@ fn annotation(read: &Read, open: usize) -> bool {
     false
 }
 
-fn typebrace(read: &Read, brace: usize) -> bool {
+fn declared(read: &Read, brace: usize) -> bool {
     let mut at = brace;
     while at > 0 {
         at -= 1;
