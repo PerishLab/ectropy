@@ -3,22 +3,16 @@ use seat::*;
 
 #[test]
 fn depth() {
-    assert!(
-        laws("fn f() { if a { for b in c { while d { if e { let x = 1; } } } } }")
-            .contains(&"block".to_string())
-    );
-    assert!(
-        !laws("fn f() { if a { for b in c { while d { let x = 1; } } } }")
-            .contains(&"block".to_string())
-    );
+    let deep = "fn f() { if a { for b in c { while d { if e { let x = 1; } } } } }";
+    let flat = "fn f() { if a { for b in c { while d { let x = 1; } } } }";
+    assert!(laws(deep).contains(&"block".to_string()));
+    assert!(!laws(flat).contains(&"block".to_string()));
 }
 
 #[test]
 fn literal() {
-    assert!(
-        !laws("fn f() { if a { for b in c { let v = S { x: 1 }; } } }")
-            .contains(&"block".to_string())
-    );
+    let text = "fn f() { if a { for b in c { let v = S { x: 1 }; } } }";
+    assert!(!laws(text).contains(&"block".to_string()));
 }
 
 #[test]
@@ -29,10 +23,8 @@ fn raw() {
 
 #[test]
 fn coverage() {
-    assert!(
-        !laws("use a::{B, C};\npub fn f() -> u32 { 1 }\ntrait T { fn m(&self); }")
-            .contains(&"coverage".to_string())
-    );
+    let text = "use a::{B, C};\npub fn f() -> u32 { 1 }\ntrait T { fn m(&self); }";
+    assert!(!laws(text).contains(&"coverage".to_string()));
 }
 
 #[test]
@@ -175,9 +167,8 @@ fn axes() {
 fn hooks() {
     assert!(!scan("t.ts", "export function useCart(): void {}").contains(&"word".to_string()));
     assert!(scan("t.ts", "export function useUserCart(): void {}").contains(&"word".to_string()));
-    assert!(
-        !scan("t.tsx", "export const useTheme = () => <div>x</div>;").contains(&"word".to_string())
-    );
+    let theme = "export const useTheme = () => <div>x</div>;";
+    assert!(!scan("t.tsx", theme).contains(&"word".to_string()));
 }
 
 fn territory() -> kernel::config::Config {
@@ -257,11 +248,8 @@ fn precedence() {
         paths: vec!["apps/web/src/lib/components/**".to_string()],
     });
     let found = findings(path, text, &config);
-    assert_eq!(
-        found.iter().filter(|finding| finding.law == "ban").count(),
-        1
-    );
-    assert!(!found.iter().any(|finding| finding.law == "grant"));
+    assert_eq!(found.iter().filter(|item| item.law == "ban").count(), 1);
+    assert!(!found.iter().any(|item| item.law == "grant"));
 }
 
 #[test]
@@ -281,19 +269,33 @@ fn dependency() {
 
 #[test]
 fn css() {
-    let found = findings(
-        "apps/web/src/lib/components/card.css",
-        ".card { color: red; }",
-        &forbidden(),
-    );
+    let path = "apps/web/src/lib/components/card.css";
+    let found = findings(path, ".card { color: red; }", &forbidden());
     assert!(found.iter().any(|finding| finding.law == "ban"));
 }
 
 #[test]
 fn pathed() {
-    assert!(
-        !laws("fn f() { let some_crate::Kind::Held { x } = y else { return; }; }")
-            .contains(&"word".to_string())
-    );
+    let held = "fn f() { let some_crate::Kind::Held { x } = y else { return; }; }";
+    assert!(!laws(held).contains(&"word".to_string()));
     assert!(laws("fn f() { let held_name = 1; }").contains(&"word".to_string()));
+}
+
+#[test]
+fn derived() {
+    let atoms = "generator generators interruption interruptions invalidation rotation corruption eviction evictions accessor accessors validator validators descendant descendants interactive consistent persistent regression documentation extension decision conversion resistance persistence equality equalities removal removals violations person linear outage statistics transmitted sightings contenders backend frontend builtin roundtrip filesystem toolchain username keyframes redis openapi powershell varint openssh rustup";
+    for word in atoms.split_whitespace() {
+        assert!(
+            kernel::lexicon::atom(word) && !kernel::lexicon::compound(word),
+            "{word}"
+        );
+    }
+    let fused = "haspending isbusy maxage readback inflight workdir keyfile setupverify ruleset lockfile runloop entrypoint dryrun cmdline";
+    for word in fused.split_whitespace() {
+        assert!(
+            !kernel::lexicon::atom(word) && kernel::lexicon::compound(word),
+            "{word}"
+        );
+    }
+    assert!(laws("struct S { phase: bool }").contains(&"word".to_string()));
 }
