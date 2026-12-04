@@ -60,34 +60,32 @@ fn atoms() {
     scan("lifecycle/namespace.rs", "fn timeout() {}\n", &[]);
     scan(
         "interaction/bitmap.rs",
-        "mod orchestration;
-fn bookmark() {}
-fn collector() {}
-fn desktop() {}
-fn downstream() {}
-fn inspector() {}
-fn membership() {}
-fn production() {}
-fn removal() {}
-fn subscription() {}
-fn substrate() {}
-fn termination() {}
-fn topic() {}
-fn transaction() {}
-",
+        "mod orchestration;\nfn bookmark() {}\nfn collector() {}\nfn desktop() {}\nfn downstream() {}\nfn inspector() {}\nfn membership() {}\nfn production() {}\nfn removal() {}\nfn subscription() {}\nfn substrate() {}\nfn termination() {}\nfn topic() {}\nfn transaction() {}\n",
         &[],
     );
     scan(
         "violations/datagram.rs",
-        "fn inode() {}
-fn inodes() {}
-fn iterator() {}
-fn mapping() {}
-fn mappings() {}
-fn subnet() {}
-fn violation() {}
-",
+        "fn inode() {}\nfn inodes() {}\nfn iterator() {}\nfn mapping() {}\nfn mappings() {}\nfn subnet() {}\nfn violation() {}\n",
         &[],
+    );
+    scan(
+        "backend/generator.rs",
+        "fn generators() {}\nfn interruptions() {}\nfn invalidation() {}\nfn descendants() {}\nfn interactive() {}\nfn consistent() {}\nfn persistent() {}\nfn regression() {}\nfn documentation() {}\nfn validators() {}\nfn accessors() {}\nfn statistics() {}\nfn transmitted() {}\nfn keyframes() {}\nfn redis() {}\nfn openapi() {}\nfn varint() {}\nfn rustup() {}\n",
+        &[],
+    );
+    scan(
+        "atlas.rs",
+        "fn haspending() {}\nfn isbusy() {}\nfn maxage() {}\nfn readback() {}\nfn inflight() {}\nfn workdir() {}\nfn keyfile() {}\nstruct Gate { phase: bool }\n",
+        &[
+            "atlas.rs:1:4 word haspending",
+            "atlas.rs:2:4 word isbusy",
+            "atlas.rs:3:4 word maxage",
+            "atlas.rs:4:4 word readback",
+            "atlas.rs:5:4 word inflight",
+            "atlas.rs:6:4 word workdir",
+            "atlas.rs:7:4 word keyfile",
+            "atlas.rs:8:15 word phase: name obscures a boolean",
+        ],
     );
 }
 

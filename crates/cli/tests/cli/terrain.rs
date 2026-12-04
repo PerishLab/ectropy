@@ -165,7 +165,7 @@ fn fused() {
     let edge = format!("{}on", "cat".repeat(10));
     let over = "cat".repeat(11);
     seat.put(
-        "src/keyfile/username.rs",
+        "src/keyfile/workdir.rs",
         &format!("fn oncat() {{}}\nfn pathcable() {{}}\nfn {edge}() {{}}\nfn {over}() {{}}\n"),
     );
     seat.put(
@@ -174,19 +174,19 @@ fn fused() {
     );
     seat.put(
         "tools/view.py",
-        "def filldistancesstep():\n    return 1\n\ndef toolchain():\n    return 2\n\nfilename = 3\nfilepath = 4\n",
+        "def filldistancesstep():\n    return 1\n\ndef readback():\n    return 2\n\nfilename = 3\nfilepath = 4\n",
     );
     let output = seat.run();
     let stdout = text(&output.stdout);
     assert_eq!(output.status.code(), Some(1), "{stdout}");
     for hit in [
-        "username.rs word keyfile",
-        "username.rs word username",
-        "username.rs:1:4 word oncat",
-        "username.rs:2:4 word pathcable",
-        &format!("username.rs:3:4 word {edge}"),
+        "workdir.rs word keyfile",
+        "workdir.rs word workdir",
+        "workdir.rs:1:4 word oncat",
+        "workdir.rs:2:4 word pathcable",
+        &format!("workdir.rs:3:4 word {edge}"),
         "view.py:1:5 word filldistancesstep",
-        "view.py:4:5 word toolchain",
+        "view.py:4:5 word readback",
         "view.py:7:1 word filename",
         "view.py:8:1 word filepath",
         "view.ts:1:14 word incode",
