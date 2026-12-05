@@ -130,7 +130,7 @@ pub(crate) fn rules(limits: &str) -> Rules {
     );
     let objects = bodies
         .iter()
-        .map(|(path, body)| v3::Object {
+        .map(|(path, body)| v3::Entry {
             path: path.clone(),
             sha256: sha(body),
             size: body.len() as u64,
